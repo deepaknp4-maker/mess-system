@@ -3,57 +3,98 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mess Manager</title>
+  <title>Mess Manager - Mint & Teal</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #eef2ff;
-      --card: #ffffff;
-      --primary: #4f46e5;
-      --primary-dark: #4338ca;
-      --secondary: #0ea5e9;
-      --accent: #f97316;
-      --accent-dark: #ea580c;
-      --purple: #9333ea;
+      --teal-dark: #0f766e;
+      --teal-main: #0d9488;
+      --mint-light: #ccfbf1;
+      --mint-bg: #f0fdfa;
+      --card: rgba(255, 255, 255, 0.94);
       --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --muted: #475569;
+      --border: #ccfbf1;
       --green: #15803d;
       --green-bg: #dcfce7;
       --red: #b91c1c;
       --red-bg: #fee2e2;
-      --shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
-      --radius: 20px;
+      --accent: #f97316;
+      --shadow: 0 14px 30px -8px rgba(15, 118, 110, 0.16);
+      --radius: 22px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
     body {
-      background: linear-gradient(160deg, #eef2ff 0%, #f8fafc 45%, #ecfeff 100%);
-      color: var(--text);
       min-height: 100vh;
-      padding-bottom: 40px;
+      color: var(--text);
+      background-color: #d1fae5;
+      background-image:
+        radial-gradient(circle at 88% 12%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 36%),
+        radial-gradient(circle at 12% 85%, rgba(16, 185, 129, 0.25) 0%, rgba(16, 185, 129, 0) 42%),
+        linear-gradient(145deg, #2dd4bf 0%, #10b981 48%, #0f766e 100%);
+      background-attachment: fixed;
+      padding-bottom: 42px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Soft Botanical Abstract Shapes in Background */
+    .bg-shapes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .blob-1 {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      top: -90px;
+      right: -80px;
+      border-radius: 46% 54% 62% 38% / 42% 38% 62% 58%;
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .blob-2 {
+      position: absolute;
+      width: 380px;
+      height: 380px;
+      bottom: -120px;
+      left: -100px;
+      border-radius: 58% 42% 37% 63% / 52% 60% 40% 48%;
+      background: rgba(204, 251, 241, 0.2);
     }
 
     /* Auth Screen */
     .auth-wrapper {
+      position: relative;
+      z-index: 1;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 18px;
-      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #0ea5e9 100%);
     }
     .auth-card {
       background: var(--card);
+      backdrop-filter: blur(12px);
       width: 100%;
       max-width: 410px;
       padding: 28px 22px;
       border-radius: 26px;
-      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+      box-shadow: 0 24px 48px rgba(15, 118, 110, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.8);
     }
     .brand-badge {
       display: inline-block;
-      background: linear-gradient(90deg, #4f46e5, #0ea5e9);
+      background: linear-gradient(90deg, #0d9488, #10b981);
       color: #ffffff;
       font-weight: 700;
       font-size: 11px;
@@ -69,21 +110,21 @@
     .pin-display {
       width: 100%;
       padding: 14px 16px;
-      border: 2px solid #c7d2fe;
+      border: 2px solid #99f6e4;
       border-radius: 16px;
       font-size: 26px;
       font-weight: 800;
       letter-spacing: 8px;
       text-align: center;
-      background: #f8fafc;
-      color: var(--primary);
+      background: #f0fdfa;
+      color: var(--teal-dark);
       cursor: pointer;
       user-select: none;
     }
     .pin-display.active-pad {
-      border-color: var(--primary);
-      background: #eef2ff;
-      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+      border-color: var(--teal-main);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.16);
     }
 
     /* Big Number Keypad */
@@ -99,43 +140,60 @@
       height: 58px;
       border: none;
       border-radius: 16px;
-      background: #f1f5f9;
-      color: var(--text);
+      background: #e6f7f4;
+      color: #0f172a;
       font-size: 24px;
       font-weight: 800;
       cursor: pointer;
       transition: transform 0.08s ease, background 0.15s ease;
-      box-shadow: 0 3px 0 #cbd5e1;
+      box-shadow: 0 3px 0 #99f6e4;
     }
-    .num-key:hover { background: #e2e8f0; }
-    .num-key:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbd5e1; }
-    .num-key.clear-key { background: #fee2e2; color: var(--red); box-shadow: 0 3px 0 #fca5a5; font-size: 15px; }
-    .num-key.back-key { background: #fef3c7; color: #b45309; box-shadow: 0 3px 0 #fcd34d; font-size: 20px; }
+    .num-key:hover { background: #ccfbf1; }
+    .num-key:active { transform: translateY(2px); box-shadow: 0 1px 0 #99f6e4; }
+    .num-key.clear-key {
+      background: #fee2e2;
+      color: var(--red);
+      box-shadow: 0 3px 0 #fca5a5;
+      font-size: 14px;
+    }
+    .num-key.back-key {
+      background: #fef3c7;
+      color: #b45309;
+      box-shadow: 0 3px 0 #fcd34d;
+      font-size: 20px;
+    }
 
     /* Main Container */
-    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+    }
     .topbar {
-      background: linear-gradient(120deg, #4f46e5 0%, #7c3aed 65%, #0ea5e9 100%);
-      color: #ffffff;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      color: var(--text);
       padding: 18px 22px;
       border-radius: var(--radius);
-      box-shadow: 0 12px 25px -5px rgba(79, 70, 229, 0.35);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.85);
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 16px;
     }
-    .topbar h2 { font-size: 21px; font-weight: 800; }
-    .topbar span { font-size: 13px; color: #e0e7ff; display: block; margin-top: 3px; }
+    .topbar h2 { font-size: 22px; font-weight: 800; color: #0f766e; }
+    .topbar span { font-size: 13px; color: var(--muted); display: block; margin-top: 3px; }
     .logout-btn {
-      background: rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: #f0fdfa;
+      border: 1.5px solid #99f6e4;
       padding: 9px 15px;
       border-radius: 12px;
       font-weight: 700;
       font-size: 13px;
-      color: #ffffff;
+      color: var(--teal-dark);
       cursor: pointer;
     }
 
@@ -144,12 +202,13 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
       padding: 7px;
       border-radius: 16px;
       box-shadow: var(--shadow);
       margin-bottom: 16px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(255, 255, 255, 0.85);
     }
     .nav-tab {
       border: none;
@@ -163,616 +222,9 @@
       transition: 0.2s;
     }
     .nav-tab.active {
-      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      background: linear-gradient(135deg, #0d9488, #10b981);
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
     }
 
-    /* Grid Layout */
-    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
-    @media (min-width: 768px) {
-      .grid-2 { grid-template-columns: 1fr 1fr; }
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      border: 1px solid #e0e7ff;
-      margin-bottom: 16px;
-    }
-    .card-title {
-      font-size: 16px;
-      font-weight: 800;
-      margin-bottom: 14px;
-      color: var(--text);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* Colorful Summary Cards */
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-    .stat-box-1 {
-      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
-      color: #ffffff;
-      padding: 18px;
-      border-radius: var(--radius);
-      box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.35);
-    }
-    .stat-box-2 {
-      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
-      color: #ffffff;
-      padding: 18px;
-      border-radius: var(--radius);
-      box-shadow: 0 10px 20px -5px rgba(2, 132, 199, 0.35);
-    }
-    .stat-label { font-size: 12px; opacity: 0.9; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-    .stat-val { font-size: 26px; font-weight: 800; margin-top: 6px; }
-
-    /* Lists & Badges */
-    .list-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid #f1f5f9;
-    }
-    .list-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .badge-plus { background: var(--green-bg); color: var(--green); font-weight: 800; padding: 6px 11px; border-radius: 10px; font-size: 13px; }
-    .badge-minus { background: var(--red-bg); color: var(--red); font-weight: 800; padding: 6px 11px; border-radius: 10px; font-size: 13px; }
-    .badge-zero { background: #f1f5f9; color: var(--muted); font-weight: 700; padding: 6px 11px; border-radius: 10px; font-size: 13px; }
-    .badge-amt { background: #eef2ff; color: var(--primary); font-weight: 800; padding: 6px 11px; border-radius: 10px; font-size: 14px; }
-
-    /* Forms */
-    .form-group { margin-bottom: 13px; }
-    label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px; }
-    input, select {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 14px;
-      font-size: 15px;
-      outline: none;
-      background: #f8fafc;
-      color: var(--text);
-      transition: 0.2s;
-    }
-    input:focus, select:focus {
-      border-color: var(--primary);
-      background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
-    }
-
-    .btn {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 14px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, #4f46e5, #6366f1);
-      color: #ffffff;
-      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
-    }
-    .btn-primary:hover { filter: brightness(1.06); }
-    .btn-accent {
-      background: linear-gradient(135deg, #f97316, #ea580c);
-      color: #ffffff;
-      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.3);
-    }
-    .btn-outline {
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      color: var(--text);
-      margin-top: 10px;
-    }
-
-    .hidden { display: none !important; }
-    .subtext { font-size: 12px; color: var(--muted); margin-top: 3px; }
-
-    /* Loader Overlay */
-    .loader {
-      position: fixed;
-      inset: 0;
-      background: rgba(255, 255, 255, 0.85);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 999;
-      font-weight: 800;
-      color: var(--primary);
-      font-size: 17px;
-      backdrop-filter: blur(4px);
-    }
-  </style>
-</head>
-<body>
-
-  <div id="loader" class="loader hidden">Loading...</div>
-
-  <!-- 1. PASSWORD LOGIN (BIG NUMBER KEYPAD) & CREATE GROUP -->
-  <div id="authScreen" class="auth-wrapper">
-    <div class="auth-card" id="loginBox">
-      <span class="brand-badge">MESS EXPENSE TRACKER</span>
-      <h1>Enter PIN</h1>
-      <p>Tap PIN box to open the big number keypad.</p>
-
-      <div id="loginPinDisplay" class="pin-display active-pad" onclick="openNumpad('login')">••••</div>
-
-      <div id="bigNumpad" class="numpad">
-        <button type="button" class="num-key" onclick="pressKey('1')">1</button>
-        <button type="button" class="num-key" onclick="pressKey('2')">2</button>
-        <button type="button" class="num-key" onclick="pressKey('3')">3</button>
-        <button type="button" class="num-key" onclick="pressKey('4')">4</button>
-        <button type="button" class="num-key" onclick="pressKey('5')">5</button>
-        <button type="button" class="num-key" onclick="pressKey('6')">6</button>
-        <button type="button" class="num-key" onclick="pressKey('7')">7</button>
-        <button type="button" class="num-key" onclick="pressKey('8')">8</button>
-        <button type="button" class="num-key" onclick="pressKey('9')">9</button>
-        <button type="button" class="num-key clear-key" onclick="clearPin()">CLR</button>
-        <button type="button" class="num-key" onclick="pressKey('0')">0</button>
-        <button type="button" class="num-key back-key" onclick="backspacePin()">⌫</button>
-      </div>
-
-      <button class="btn btn-primary" onclick="loginUser()">Unlock Mess</button>
-      <button class="btn btn-outline" onclick="toggleAuthMode(true)">+ Create New Mess Group</button>
-    </div>
-
-    <div class="auth-card hidden" id="createGroupBox">
-      <span class="brand-badge">NEW GROUP</span>
-      <h1>Create Mess Group</h1>
-      <p>Start a new room group and set your numeric PIN.</p>
-      <div class="form-group">
-        <label>Group Name (e.g. Group Apple)</label>
-        <input type="text" id="newGroupName" placeholder="Enter group name" />
-      </div>
-      <div class="form-group">
-        <label>Your Name</label>
-        <input type="text" id="newAdminName" placeholder="Enter your name" />
-      </div>
-      <div class="form-group">
-        <label>Set Your Numeric PIN (Numbers Only)</label>
-        <input type="tel" inputmode="numeric" pattern="[0-9]*" id="newAdminPass" placeholder="e.g. 5555" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
-      </div>
-      <button class="btn btn-primary" onclick="createNewGroup()">Create & Enter</button>
-      <button class="btn btn-outline" onclick="toggleAuthMode(false)">Back to PIN Login</button>
-    </div>
-  </div>
-
-  <!-- 2. MAIN APP SCREEN -->
-  <div id="appScreen" class="container hidden">
-    <div class="topbar">
-      <div>
-        <h2 id="uiGroupName">Group Apple</h2>
-        <span id="uiLoggedUser">Logged in as Member</span>
-      </div>
-      <button class="logout-btn" onclick="logout()">Lock</button>
-    </div>
-
-    <!-- Navigation Tabs -->
-    <div class="nav-tabs">
-      <button class="nav-tab active" onclick="switchTab('dashboard', this)">Dashboard</button>
-      <button class="nav-tab" onclick="switchTab('settlement', this)">Settlement</button>
-      <button class="nav-tab" onclick="switchTab('members', this)">Members</button>
-    </div>
-
-    <!-- TAB A: EXPENSE ENTRY & DASHBOARD -->
-    <div id="tab-dashboard">
-      <div class="stats-grid">
-        <div class="stat-box-1">
-          <div class="stat-label">Total Spend</div>
-          <div class="stat-val" id="uiTotalSpend">0.00</div>
-        </div>
-        <div class="stat-box-2">
-          <div class="stat-label">Per Head Share</div>
-          <div class="stat-val" id="uiPerHead">0.00</div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <!-- Member Balances -->
-        <div class="card">
-          <div class="card-title">Member Balances</div>
-          <div id="uiBalancesList"></div>
-        </div>
-
-        <!-- Add Expense Form -->
-        <div class="card">
-          <div class="card-title">Add Expense</div>
-          <div class="grid-2" style="gap: 10px; margin-bottom: 0;">
-            <div class="form-group">
-              <label>Paid By</label>
-              <select id="expPaidBy"></select>
-            </div>
-            <div class="form-group">
-              <label>Amount</label>
-              <input type="number" id="expAmount" placeholder="0.00" step="0.01" />
-            </div>
-          </div>
-          <div class="grid-2" style="gap: 10px; margin-bottom: 0;">
-            <div class="form-group">
-              <label>Date</label>
-              <input type="date" id="expDate" />
-            </div>
-            <div class="form-group">
-              <label>Remarks / Shop</label>
-              <input type="text" id="expRemarks" placeholder="e.g. Supermarket" />
-            </div>
-          </div>
-          <button class="btn btn-primary" onclick="submitExpense()">Save Expense</button>
-        </div>
-      </div>
-
-      <!-- Recent Expenses -->
-      <div class="card">
-        <div class="card-title">Recent Expenses (Current Cycle)</div>
-        <div id="uiExpensesList"></div>
-      </div>
-    </div>
-
-    <!-- TAB B: SETTLEMENT & HISTORY -->
-    <div id="tab-settlement" class="hidden">
-      <div class="card">
-        <div class="card-title">Final Settlement Breakdown</div>
-        <div id="uiSettlementPlan" style="margin-bottom: 18px;"></div>
-        <button class="btn btn-accent" onclick="confirmSettleMonth()">Settle & Start New Month</button>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Past Settlements History</div>
-        <div id="uiPastSettlements"></div>
-      </div>
-    </div>
-
-    <!-- TAB C: GROUP & MEMBERS MANAGEMENT -->
-    <div id="tab-members" class="hidden">
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-title">Add New Member</div>
-          <div class="form-group">
-            <label>Member Name</label>
-            <input type="text" id="addMemName" placeholder="Enter member name" />
-          </div>
-          <div class="form-group">
-            <label>Assign Numeric PIN (Numbers Only)</label>
-            <input type="tel" inputmode="numeric" pattern="[0-9]*" id="addMemPass" placeholder="e.g. 6666" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
-          </div>
-          <button class="btn btn-primary" onclick="submitNewMember()">+ Add to Group</button>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Active Group Members (<span id="uiMemberCount">0</span>)</div>
-          <div id="uiMembersList"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRtF0LRC1Do8f6Fu4iexxE_d-vKNBVMVu_9OCl6ucvF9dRFt0oWABUm64PdbqHhJCxiA/exec";
-
-    let pinValue = "";
-    let appState = {
-      user: null,
-      group: null,
-      members: [],
-      expenses: [],
-      settlements: [],
-      totalSpend: 0,
-      perHead: 0,
-      settlementPlanText: ""
-    };
-
-    document.getElementById("expDate").valueAsDate = new Date();
-
-    function openNumpad() {
-      document.getElementById("bigNumpad").classList.remove("hidden");
-      document.getElementById("loginPinDisplay").classList.add("active-pad");
-    }
-
-    function renderPinDisplay() {
-      const el = document.getElementById("loginPinDisplay");
-      el.innerText = pinValue.length ? pinValue : "••••";
-    }
-
-    function pressKey(digit) {
-      openNumpad();
-      if (pinValue.length < 10) {
-        pinValue += digit;
-        renderPinDisplay();
-      }
-    }
-
-    function backspacePin() {
-      openNumpad();
-      pinValue = pinValue.slice(0, -1);
-      renderPinDisplay();
-    }
-
-    function clearPin() {
-      openNumpad();
-      pinValue = "";
-      renderPinDisplay();
-    }
-
-    function showLoader(show) {
-      document.getElementById("loader").classList.toggle("hidden", !show);
-    }
-
-    function toggleAuthMode(isCreate) {
-      document.getElementById("loginBox").classList.toggle("hidden", isCreate);
-      document.getElementById("createGroupBox").classList.toggle("hidden", !isCreate);
-    }
-
-    async function apiCall(payload) {
-      showLoader(true);
-      try {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        showLoader(false);
-        return data;
-      } catch (err) {
-        showLoader(false);
-        alert("Connection error. Check your Apps Script URL.");
-        return { status: "error" };
-      }
-    }
-
-    async function loginUser() {
-      if (!pinValue) {
-        openNumpad();
-        return alert("Please enter your numeric PIN.");
-      }
-      const data = await apiCall({ action: "login", password: pinValue });
-      if (data.status === "success") {
-        appState.user = data.user;
-        updateDashboard(data);
-        document.getElementById("authScreen").classList.add("hidden");
-        document.getElementById("appScreen").classList.remove("hidden");
-      } else {
-        alert(data.message || "Invalid PIN");
-      }
-    }
-
-    async function createNewGroup() {
-      const groupName = document.getElementById("newGroupName").value;
-      const adminName = document.getElementById("newAdminName").value;
-      const password = document.getElementById("newAdminPass").value.replace(/[^0-9]/g, "");
-      if (!password) return alert("Please enter numbers only for PIN.");
-
-      const data = await apiCall({ action: "createGroup", groupName, adminName, password });
-      if (data.status === "success") {
-        appState.user = data.user;
-        updateDashboard(data);
-        document.getElementById("authScreen").classList.add("hidden");
-        document.getElementById("appScreen").classList.remove("hidden");
-      } else {
-        alert(data.message || "Could not create group");
-      }
-    }
-
-    function logout() {
-      pinValue = "";
-      renderPinDisplay();
-      openNumpad();
-      document.getElementById("appScreen").classList.add("hidden");
-      document.getElementById("authScreen").classList.remove("hidden");
-    }
-
-    function switchTab(tabName, btn) {
-      document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      ["dashboard", "settlement", "members"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
-      });
-    }
-
-    function updateDashboard(data) {
-      appState.group = data.group;
-      appState.members = data.members || [];
-      appState.expenses = data.expenses || [];
-      appState.settlements = data.settlements || [];
-
-      document.getElementById("uiGroupName").innerText = appState.group.groupName;
-      if (appState.user) {
-        document.getElementById("uiLoggedUser").innerText = "Logged in as " + appState.user.memberName;
-      }
-
-      const paidSelect = document.getElementById("expPaidBy");
-      const membersList = document.getElementById("uiMembersList");
-      paidSelect.innerHTML = "";
-      membersList.innerHTML = "";
-      document.getElementById("uiMemberCount").innerText = appState.members.length;
-
-      const paidMap = {};
-      appState.members.forEach(m => {
-        paidMap[m.memberName] = 0;
-        const opt = document.createElement("option");
-        opt.value = m.memberName;
-        opt.textContent = m.memberName;
-        if (appState.user && m.memberName === appState.user.memberName) opt.selected = true;
-        paidSelect.appendChild(opt);
-
-        membersList.innerHTML += `
-          <div class="list-row">
-            <strong>${m.memberName}</strong>
-            <span class="badge-zero">Active</span>
-          </div>`;
-      });
-
-      let totalSpend = 0;
-      const expList = document.getElementById("uiExpensesList");
-      expList.innerHTML = appState.expenses.length ? "" : "<p class='subtext'>No expenses recorded yet.</p>";
-
-      appState.expenses.forEach(e => {
-        totalSpend += Number(e.amount);
-        if (paidMap.hasOwnProperty(e.paidBy)) {
-          paidMap[e.paidBy] += Number(e.amount);
-        }
-        expList.innerHTML += `
-          <div class="list-row">
-            <div>
-              <strong>${e.remarks}</strong>
-              <div class="subtext">Paid By: ${e.paidBy} • ${e.date}</div>
-            </div>
-            <span class="badge-amt">${Number(e.amount).toFixed(2)}</span>
-          </div>`;
-      });
-
-      const count = appState.members.length || 1;
-      const perHead = totalSpend / count;
-      appState.totalSpend = totalSpend;
-      appState.perHead = perHead;
-
-      document.getElementById("uiTotalSpend").innerText = totalSpend.toFixed(2);
-      document.getElementById("uiPerHead").innerText = perHead.toFixed(2);
-
-      const balList = document.getElementById("uiBalancesList");
-      balList.innerHTML = "";
-      let debtors = [];
-      let creditors = [];
-
-      appState.members.forEach(m => {
-        const spent = paidMap[m.memberName] || 0;
-        const diff = spent - perHead;
-        let badgeClass = "badge-zero";
-        let sign = "";
-        if (diff > 0.01) {
-          badgeClass = "badge-plus";
-          sign = "+";
-          creditors.push({ name: m.memberName, amount: diff });
-        } else if (diff < -0.01) {
-          badgeClass = "badge-minus";
-          debtors.push({ name: m.memberName, amount: Math.abs(diff) });
-        }
-        balList.innerHTML += `
-          <div class="list-row">
-            <div>
-              <strong>${m.memberName}</strong>
-              <div class="subtext">Spent: ${spent.toFixed(2)}</div>
-            </div>
-            <span class="${badgeClass}">${sign}${diff.toFixed(2)}</span>
-          </div>`;
-      });
-
-      const planDiv = document.getElementById("uiSettlementPlan");
-      planDiv.innerHTML = "";
-      let planLines = [];
-      let i = 0, j = 0;
-
-      while (i < debtors.length && j < creditors.length) {
-        const payAmt = Math.min(debtors[i].amount, creditors[j].amount);
-        if (payAmt > 0.01) {
-          const line = `${debtors[i].name} pays ${creditors[j].name}: ${payAmt.toFixed(2)}`;
-          planLines.push(line);
-          planDiv.innerHTML += `
-            <div class="list-row">
-              <span><strong>${debtors[i].name}</strong> pays <strong>${creditors[j].name}</strong></span>
-              <span class="badge-minus">${payAmt.toFixed(2)}</span>
-            </div>`;
-        }
-        debtors[i].amount -= payAmt;
-        creditors[j].amount -= payAmt;
-        if (debtors[i].amount < 0.01) i++;
-        if (creditors[j].amount < 0.01) j++;
-      }
-
-      if (!planLines.length) {
-        planDiv.innerHTML = "<p class='subtext'>All balances are currently settled!</p>";
-      }
-      appState.settlementPlanText = planLines.join(" | ");
-
-      const pastDiv = document.getElementById("uiPastSettlements");
-      pastDiv.innerHTML = appState.settlements.length ? "" : "<p class='subtext'>No past settlements yet.</p>";
-      appState.settlements.forEach(s => {
-        pastDiv.innerHTML += `
-          <div class="list-row">
-            <div>
-              <strong>Settled on ${s.settledDate}</strong>
-              <div class="subtext">${s.summary}</div>
-            </div>
-            <span class="badge-plus">Total: ${Number(s.totalSpend).toFixed(2)}</span>
-          </div>`;
-      });
-    }
-
-    async function submitExpense() {
-      const paidBy = document.getElementById("expPaidBy").value;
-      const amount = document.getElementById("expAmount").value;
-      const date = document.getElementById("expDate").value;
-      const remarks = document.getElementById("expRemarks").value;
-
-      if (!amount || Number(amount) <= 0) return alert("Enter a valid amount.");
-
-      const data = await apiCall({
-        action: "addExpense",
-        groupId: appState.group.groupId,
-        date,
-        paidBy,
-        amount,
-        remarks
-      });
-
-      if (data.status === "success") {
-        document.getElementById("expAmount").value = "";
-        document.getElementById("expRemarks").value = "";
-        updateDashboard(data);
-      } else {
-        alert(data.message || "Error saving expense");
-      }
-    }
-
-    async function submitNewMember() {
-      const memberName = document.getElementById("addMemName").value;
-      const password = document.getElementById("addMemPass").value.replace(/[^0-9]/g, "");
-      if (!memberName || !password) return alert("Enter member name and numeric PIN.");
-
-      const data = await apiCall({
-        action: "addMember",
-        groupId: appState.group.groupId,
-        memberName,
-        password
-      });
-
-      if (data.status === "success") {
-        document.getElementById("addMemName").value = "";
-        document.getElementById("addMemPass").value = "";
-        updateDashboard(data);
-        alert("Member added successfully!");
-      } else {
-        alert(data.message || "Error adding member");
-      }
-    }
-
-    async function confirmSettleMonth() {
-      if (!appState.expenses.length) return alert("No active expenses to settle.");
-      if (!confirm("Are you sure you want to settle all current balances and reset for a new month?")) return;
-
-      const data = await apiCall({
-        action: "settleMonth",
-        groupId: appState.group.groupId,
-        totalSpend: appState.totalSpend.toFixed(2),
-        perHead: appState.perHead.toFixed(2),
-        breakdownSummary: appState.settlementPlanText
-      });
-
-      if (data.status === "success") {
-        updateDashboard(data);
-        alert("Month settled! Balances are reset to 0.");
-      } else {
-        alert(data.message || "Settlement failed");
-      }
-    }
-  </script>
-</body>
-</html>
+    /* Grid
