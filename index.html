@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mess Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #ea580c;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 85px; }
+
+    /* Auth Screen */
+    .auth-wrapper {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+    }
+    .auth-card {
+      background: var(--card); width: 100%; max-width: 420px; padding: 32px 26px;
+      border-radius: 22px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08); border: 1px solid var(--border);
+    }
+    .brand-badge {
+      display: inline-block; background: #dbeafe; color: var(--primary); font-weight: 700;
+      font-size: 12px; padding: 5px 12px; border-radius: 99px; margin-bottom: 12px;
+    }
+    .auth-card h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+    .auth-card p { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+
+    /* Main Container (Responsive for Mobile, Tablet & Desktop) */
+    .container { max-width: 960px; margin: 0 auto; padding: 18px; }
+    .topbar {
+      background: var(--card); padding: 16px 20px; border-radius: var(--radius);
+      box-shadow: var(--shadow); display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px; border: 1px solid var(--border);
+    }
+    .topbar h2 { font-size: 20px; font-weight: 700; }
+    .topbar span { font-size: 13px; color: var(--muted); display: block; margin-top: 2px; }
+    .logout-btn {
+      background: #f1f5f9; border: none; padding: 8px 14px; border-radius: 10px;
+      font-weight: 600; font-size: 13px; color: var(--text); cursor: pointer;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: var(--card); padding: 6px; border-radius: 14px;
+      box-shadow: var(--shadow); margin-bottom: 18px; border: 1px solid var(--border);
+    }
+    .nav-tab {
+      border: none; background: transparent; padding: 11px; border-radius: 10px;
+      font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer; transition: 0.2s;
+    }
+    .nav-tab.active { background: var(--primary); color: #fff; }
+
+    /* Grid Layout for Tablet/Desktop */
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      body { padding-bottom: 30px; }
+    }
+
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 20px;
+      box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Summary Cards */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .stat-box {
+      background: var(--card); padding: 18px; border-radius: var(--radius);
+      box-shadow: var(--shadow); border: 1px solid var(--border);
+    }
+    .stat-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 26px; font-weight: 700; margin-top: 6px; color: var(--text); }
+
+    /* Balance & Expense Lists */
+    .list-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .list-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .badge-plus { background: var(--green-bg); color: var(--green); font-weight: 700; padding: 5px 10px; border-radius: 8px; font-size: 14px; }
+    .badge-minus { background: var(--red-bg); color: var(--red); font-weight: 700; padding: 5px 10px; border-radius: 8px; font-size: 14px; }
+    .badge-zero { background: #f1f5f9; color: var(--muted); font-weight: 700; padding: 5px 10px; border-radius: 8px; font-size: 14px; }
+
+    /* Forms */
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px;
+      font-size: 15px; outline: none; background: #fff; transition: 0.2s;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 15px;
+      font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); margin-top: 10px; }
+
+    .hidden { display: none !important; }
+    .subtext { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Loader Overlay */
+    .loader {
+      position: fixed; inset: 0; background: rgba(255, 255, 255, 0.78);
+      display: flex; align-items: center; justify-content: center; z-index: 999;
+      font-weight: 700; color: var(--primary); font-size: 16px; backdrop-filter: blur(2px);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loader" class="loader hidden">Loading...</div>
+
+  <!-- 1. PASSWORD LOGIN & CREATE GROUP SCREEN -->
+  <div id="authScreen" class="auth-wrapper">
+    <div class="auth-card" id="loginBox">
+      <span class="brand-badge">MESS EXPENSE TRACKER</span>
+      <h1>Welcome Back</h1>
+      <p>Enter your personal password to open your mess group.</p>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password" />
+      </div>
+      <button class="btn btn-primary" onclick="loginUser()">Unlock Mess</button>
+      <button class="btn btn-outline" onclick="toggleAuthMode(true)">+ Create New Mess Group</button>
+    </div>
+
+    <div class="auth-card hidden" id="createGroupBox">
+      <span class="brand-badge">NEW GROUP</span>
+      <h1>Create Mess Group</h1>
+      <p>Start a new room group and set your personal password.</p>
+      <div class="form-group">
+        <label>Group Name (e.g. Group Apple)</label>
+        <input type="text" id="newGroupName" placeholder="Enter group name" />
+      </div>
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="newAdminName" placeholder="Enter your name" />
+      </div>
+      <div class="form-group">
+        <label>Set Your Password</label>
+        <input type="password" id="newAdminPass" placeholder="Create unique password" />
+      </div>
+      <button class="btn btn-primary" onclick="createNewGroup()">Create & Enter</button>
+      <button class="btn btn-outline" onclick="toggleAuthMode(false)">Back to Password Login</button>
+    </div>
+  </div>
+
+  <!-- 2. MAIN APP SCREEN -->
+  <div id="appScreen" class="container hidden">
+    <div class="topbar">
+      <div>
+        <h2 id="uiGroupName">Group Apple</h2>
+        <span id="uiLoggedUser">Logged in as Member</span>
+      </div>
+      <button class="logout-btn" onclick="logout()">Lock / Exit</button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('dashboard', this)">Dashboard</button>
+      <button class="nav-tab" onclick="switchTab('settlement', this)">Settlement</button>
+      <button class="nav-tab" onclick="switchTab('members', this)">Members</button>
+    </div>
+
+    <!-- TAB A: EXPENSE ENTRY & DASHBOARD -->
+    <div id="tab-dashboard">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Total Spend</div>
+          <div class="stat-val" id="uiTotalSpend">0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Per Head Share</div>
+          <div class="stat-val" id="uiPerHead">0.00</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Member Balances -->
+        <div class="card">
+          <div class="card-title">Member Balances</div>
+          <div id="uiBalancesList"></div>
+        </div>
+
+        <!-- Add Expense Form -->
+        <div class="card">
+          <div class="card-title">Add Expense</div>
+          <div class="grid-2" style="gap: 10px; margin-bottom: 0;">
+            <div class="form-group">
+              <label>Paid By</label>
+              <select id="expPaidBy"></select>
+            </div>
+            <div class="form-group">
+              <label>Amount</label>
+              <input type="number" id="expAmount" placeholder="0.00" step="0.01" />
+            </div>
+          </div>
+          <div class="grid-2" style="gap: 10px; margin-bottom: 0;">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="expDate" />
+            </div>
+            <div class="form-group">
+              <label>Remarks / Shop</label>
+              <input type="text" id="expRemarks" placeholder="e.g. Supermarket" />
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="submitExpense()">Save Expense</button>
+        </div>
+      </div>
+
+      <!-- Recent Expenses -->
+      <div class="card">
+        <div class="card-title">Recent Expenses (Current Cycle)</div>
+        <div id="uiExpensesList"></div>
+      </div>
+    </div>
+
+    <!-- TAB B: SETTLEMENT & HISTORY -->
+    <div id="tab-settlement" class="hidden">
+      <div class="card">
+        <div class="card-title">Final Settlement Breakdown</div>
+        <div id="uiSettlementPlan" style="margin-bottom: 18px;"></div>
+        <button class="btn btn-accent" onclick="confirmSettleMonth()">Settle & Start New Month</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Past Settlements History</div>
+        <div id="uiPastSettlements"></div>
+      </div>
+    </div>
+
+    <!-- TAB C: GROUP & MEMBERS MANAGEMENT -->
+    <div id="tab-members" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Add New Member</div>
+          <div class="form-group">
+            <label>Member Name</label>
+            <input type="text" id="addMemName" placeholder="Enter member name" />
+          </div>
+          <div class="form-group">
+            <label>Assign Login Password</label>
+            <input type="text" id="addMemPass" placeholder="Unique password for this member" />
+          </div>
+          <button class="btn btn-primary" onclick="submitNewMember()">+ Add to Group</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Active Group Members (<span id="uiMemberCount">0</span>)</div>
+          <div id="uiMembersList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRtF0LRC1Do8f6Fu4iexxE_d-vKNBVMVu_9OCl6ucvF9dRFt0oWABUm64PdbqHhJCxiA/exec";
+
+    let appState = {
+      user: null,
+      group: null,
+      members: [],
+      expenses: [],
+      settlements: [],
+      totalSpend: 0,
+      perHead: 0,
+      settlementPlanText: ""
+    };
+
+    document.getElementById("expDate").valueAsDate = new Date();
+
+    function showLoader(show) {
+      document.getElementById("loader").classList.toggle("hidden", !show);
+    }
+
+    function toggleAuthMode(isCreate) {
+      document.getElementById("loginBox").classList.toggle("hidden", isCreate);
+      document.getElementById("createGroupBox").classList.toggle("hidden", !isCreate);
+    }
+
+    async function apiCall(payload) {
+      showLoader(true);
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        showLoader(false);
+        return data;
+      } catch (err) {
+        showLoader(false);
+        alert("Connection error. Check your Apps Script URL.");
+        return { status: "error" };
+      }
+    }
+
+    async function loginUser() {
+      const password = document.getElementById("loginPassword").value;
+      if (!password) return alert("Please enter your password.");
+      const data = await apiCall({ action: "login", password });
+      if (data.status === "success") {
+        appState.user = data.user;
+        updateDashboard(data);
+        document.getElementById("authScreen").classList.add("hidden");
+        document.getElementById("appScreen").classList.remove("hidden");
+      } else {
+        alert(data.message || "Login failed");
+      }
+    }
+
+    async function createNewGroup() {
+      const groupName = document.getElementById("newGroupName").value;
+      const adminName = document.getElementById("newAdminName").value;
+      const password = document.getElementById("newAdminPass").value;
+      const data = await apiCall({ action: "createGroup", groupName, adminName, password });
+      if (data.status === "success") {
+        appState.user = data.user;
+        updateDashboard(data);
+        document.getElementById("authScreen").classList.add("hidden");
+        document.getElementById("appScreen").classList.remove("hidden");
+      } else {
+        alert(data.message || "Could not create group");
+      }
+    }
+
+    function logout() {
+      document.getElementById("loginPassword").value = "";
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["dashboard", "settlement", "members"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
+      });
+    }
+
+    function updateDashboard(data) {
+      appState.group = data.group;
+      appState.members = data.members || [];
+      appState.expenses = data.expenses || [];
+      appState.settlements = data.settlements || [];
+
+      document.getElementById("uiGroupName").innerText = appState.group.groupName;
+      if (appState.user) {
+        document.getElementById("uiLoggedUser").innerText = "Logged in as " + appState.user.memberName;
+      }
+
+      // Populate PaidBy Dropdown & Members List
+      const paidSelect = document.getElementById("expPaidBy");
+      const membersList = document.getElementById("uiMembersList");
+      paidSelect.innerHTML = "";
+      membersList.innerHTML = "";
+      document.getElementById("uiMemberCount").innerText = appState.members.length;
+
+      const paidMap = {};
+      appState.members.forEach(m => {
+        paidMap[m.memberName] = 0;
+        const opt = document.createElement("option");
+        opt.value = m.memberName;
+        opt.textContent = m.memberName;
+        if (appState.user && m.memberName === appState.user.memberName) opt.selected = true;
+        paidSelect.appendChild(opt);
+
+        membersList.innerHTML += `
+          <div class="list-row">
+            <strong>${m.memberName}</strong>
+            <span class="subtext">Active Member</span>
+          </div>`;
+      });
+
+      // Calculate Totals
+      let totalSpend = 0;
+      const expList = document.getElementById("uiExpensesList");
+      expList.innerHTML = appState.expenses.length ? "" : "<p class='subtext'>No expenses recorded yet.</p>";
+
+      appState.expenses.forEach(e => {
+        totalSpend += Number(e.amount);
+        if (paidMap.hasOwnProperty(e.paidBy)) {
+          paidMap[e.paidBy] += Number(e.amount);
+        }
+        expList.innerHTML += `
+          <div class="list-row">
+            <div>
+              <strong>${e.remarks}</strong>
+              <div class="subtext">Paid By: ${e.paidBy} • ${e.date}</div>
+            </div>
+            <div style="font-weight:700;">${Number(e.amount).toFixed(2)}</div>
+          </div>`;
+      });
+
+      const count = appState.members.length || 1;
+      const perHead = totalSpend / count;
+      appState.totalSpend = totalSpend;
+      appState.perHead = perHead;
+
+      document.getElementById("uiTotalSpend").innerText = totalSpend.toFixed(2);
+      document.getElementById("uiPerHead").innerText = perHead.toFixed(2);
+
+      // Balances (+ / -)
+      const balList = document.getElementById("uiBalancesList");
+      balList.innerHTML = "";
+      let debtors = [];
+      let creditors = [];
+
+      appState.members.forEach(m => {
+        const spent = paidMap[m.memberName] || 0;
+        const diff = spent - perHead;
+        let badgeClass = "badge-zero";
+        let sign = "";
+        if (diff > 0.01) {
+          badgeClass = "badge-plus";
+          sign = "+";
+          creditors.push({ name: m.memberName, amount: diff });
+        } else if (diff < -0.01) {
+          badgeClass = "badge-minus";
+          debtors.push({ name: m.memberName, amount: Math.abs(diff) });
+        }
+        balList.innerHTML += `
+          <div class="list-row">
+            <div>
+              <strong>${m.memberName}</strong>
+              <div class="subtext">Spent: ${spent.toFixed(2)}</div>
+            </div>
+            <span class="${badgeClass}">${sign}${diff.toFixed(2)}</span>
+          </div>`;
+      });
+
+      // Calculate Who Pays Whom
+      const planDiv = document.getElementById("uiSettlementPlan");
+      planDiv.innerHTML = "";
+      let planLines = [];
+      let i = 0, j = 0;
+
+      while (i < debtors.length && j < creditors.length) {
+        const payAmt = Math.min(debtors[i].amount, creditors[j].amount);
+        if (payAmt > 0.01) {
+          const line = `${debtors[i].name} pays ${creditors[j].name}: ${payAmt.toFixed(2)}`;
+          planLines.push(line);
+          planDiv.innerHTML += `
+            <div class="list-row">
+              <span><strong>${debtors[i].name}</strong> pays <strong>${creditors[j].name}</strong></span>
+              <span class="badge-minus">${payAmt.toFixed(2)}</span>
+            </div>`;
+        }
+        debtors[i].amount -= payAmt;
+        creditors[j].amount -= payAmt;
+        if (debtors[i].amount < 0.01) i++;
+        if (creditors[j].amount < 0.01) j++;
+      }
+
+      if (!planLines.length) {
+        planDiv.innerHTML = "<p class='subtext'>All balances are currently settled!</p>";
+      }
+      appState.settlementPlanText = planLines.join(" | ");
+
+      // Past Settlements History
+      const pastDiv = document.getElementById("uiPastSettlements");
+      pastDiv.innerHTML = appState.settlements.length ? "" : "<p class='subtext'>No past settlements yet.</p>";
+      appState.settlements.forEach(s => {
+        pastDiv.innerHTML += `
+          <div class="list-row">
+            <div>
+              <strong>Settled on ${s.settledDate}</strong>
+              <div class="subtext">${s.summary}</div>
+            </div>
+            <span class="badge-plus">Total: ${Number(s.totalSpend).toFixed(2)}</span>
+          </div>`;
+      });
+    }
+
+    async function submitExpense() {
+      const paidBy = document.getElementById("expPaidBy").value;
+      const amount = document.getElementById("expAmount").value;
+      const date = document.getElementById("expDate").value;
+      const remarks = document.getElementById("expRemarks").value;
+
+      if (!amount || Number(amount) <= 0) return alert("Enter a valid amount.");
+
+      const data = await apiCall({
+        action: "addExpense",
+        groupId: appState.group.groupId,
+        date,
+        paidBy,
+        amount,
+        remarks
+      });
+
+      if (data.status === "success") {
+        document.getElementById("expAmount").value = "";
+        document.getElementById("expRemarks").value = "";
+        updateDashboard(data);
+      } else {
+        alert(data.message || "Error saving expense");
+      }
+    }
+
+    async function submitNewMember() {
+      const memberName = document.getElementById("addMemName").value;
+      const password = document.getElementById("addMemPass").value;
+      if (!memberName || !password) return alert("Enter member name and password.");
+
+      const data = await apiCall({
+        action: "addMember",
+        groupId: appState.group.groupId,
+        memberName,
+        password
+      });
+
+      if (data.status === "success") {
+        document.getElementById("addMemName").value = "";
+        document.getElementById("addMemPass").value = "";
+        updateDashboard(data);
+        alert("Member added successfully!");
+      } else {
+        alert(data.message || "Error adding member");
+      }
+    }
+
+    async function confirmSettleMonth() {
+      if (!appState.expenses.length) return alert("No active expenses to settle.");
+      if (!confirm("Are you sure you want to settle all current balances and reset for a new month?")) return;
+
+      const data = await apiCall({
+        action: "settleMonth",
+        groupId: appState.group.groupId,
+        totalSpend: appState.totalSpend.toFixed(2),
+        perHead: appState.perHead.toFixed(2),
+        breakdownSummary: appState.settlementPlanText
+      });
+
+      if (data.status === "success") {
+        updateDashboard(data);
+        alert("Month settled! Balances are reset to 0.");
+      } else {
+        alert(data.message || "Settlement failed");
+      }
+    }
+  </script>
+</body>
+</html>
