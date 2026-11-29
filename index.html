@@ -4,128 +4,291 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mess Manager</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #eef2ff;
       --card: #ffffff;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --accent: #ea580c;
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --secondary: #0ea5e9;
+      --accent: #f97316;
+      --accent-dark: #ea580c;
+      --purple: #9333ea;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --green: #16a34a;
+      --green: #15803d;
       --green-bg: #dcfce7;
-      --red: #dc2626;
+      --red: #b91c1c;
       --red-bg: #fee2e2;
-      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
-      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --radius: 20px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 85px; }
+    body {
+      background: linear-gradient(160deg, #eef2ff 0%, #f8fafc 45%, #ecfeff 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
 
     /* Auth Screen */
     .auth-wrapper {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
-      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #0ea5e9 100%);
     }
     .auth-card {
-      background: var(--card); width: 100%; max-width: 420px; padding: 32px 26px;
-      border-radius: 22px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08); border: 1px solid var(--border);
+      background: var(--card);
+      width: 100%;
+      max-width: 410px;
+      padding: 28px 22px;
+      border-radius: 26px;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
     }
     .brand-badge {
-      display: inline-block; background: #dbeafe; color: var(--primary); font-weight: 700;
-      font-size: 12px; padding: 5px 12px; border-radius: 99px; margin-bottom: 12px;
+      display: inline-block;
+      background: linear-gradient(90deg, #4f46e5, #0ea5e9);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      margin-bottom: 10px;
     }
-    .auth-card h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
-    .auth-card p { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+    .auth-card h1 { font-size: 24px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .auth-card p { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
 
-    /* Main Container (Responsive for Mobile, Tablet & Desktop) */
-    .container { max-width: 960px; margin: 0 auto; padding: 18px; }
-    .topbar {
-      background: var(--card); padding: 16px 20px; border-radius: var(--radius);
-      box-shadow: var(--shadow); display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 18px; border: 1px solid var(--border);
+    /* PIN Display Box */
+    .pin-display {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #c7d2fe;
+      border-radius: 16px;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 8px;
+      text-align: center;
+      background: #f8fafc;
+      color: var(--primary);
+      cursor: pointer;
+      user-select: none;
     }
-    .topbar h2 { font-size: 20px; font-weight: 700; }
-    .topbar span { font-size: 13px; color: var(--muted); display: block; margin-top: 2px; }
+    .pin-display.active-pad {
+      border-color: var(--primary);
+      background: #eef2ff;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+    }
+
+    /* Big Number Keypad */
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+      margin-bottom: 14px;
+    }
+    .numpad.hidden { display: none; }
+    .num-key {
+      height: 58px;
+      border: none;
+      border-radius: 16px;
+      background: #f1f5f9;
+      color: var(--text);
+      font-size: 24px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+    .num-key:hover { background: #e2e8f0; }
+    .num-key:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbd5e1; }
+    .num-key.clear-key { background: #fee2e2; color: var(--red); box-shadow: 0 3px 0 #fca5a5; font-size: 15px; }
+    .num-key.back-key { background: #fef3c7; color: #b45309; box-shadow: 0 3px 0 #fcd34d; font-size: 20px; }
+
+    /* Main Container */
+    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .topbar {
+      background: linear-gradient(120deg, #4f46e5 0%, #7c3aed 65%, #0ea5e9 100%);
+      color: #ffffff;
+      padding: 18px 22px;
+      border-radius: var(--radius);
+      box-shadow: 0 12px 25px -5px rgba(79, 70, 229, 0.35);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .topbar h2 { font-size: 21px; font-weight: 800; }
+    .topbar span { font-size: 13px; color: #e0e7ff; display: block; margin-top: 3px; }
     .logout-btn {
-      background: #f1f5f9; border: none; padding: 8px 14px; border-radius: 10px;
-      font-weight: 600; font-size: 13px; color: var(--text); cursor: pointer;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      color: #ffffff;
+      cursor: pointer;
     }
 
     /* Navigation Tabs */
     .nav-tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      background: var(--card); padding: 6px; border-radius: 14px;
-      box-shadow: var(--shadow); margin-bottom: 18px; border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--card);
+      padding: 7px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
     }
     .nav-tab {
-      border: none; background: transparent; padding: 11px; border-radius: 10px;
-      font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer; transition: 0.2s;
+      border: none;
+      background: transparent;
+      padding: 12px 8px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s;
     }
-    .nav-tab.active { background: var(--primary); color: #fff; }
+    .nav-tab.active {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
 
-    /* Grid Layout for Tablet/Desktop */
+    /* Grid Layout */
     .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
     @media (min-width: 768px) {
       .grid-2 { grid-template-columns: 1fr 1fr; }
-      body { padding-bottom: 30px; }
     }
 
     .card {
-      background: var(--card); border-radius: var(--radius); padding: 20px;
-      box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 16px;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e0e7ff;
+      margin-bottom: 16px;
     }
-    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
 
-    /* Summary Cards */
+    /* Colorful Summary Cards */
     .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-    .stat-box {
-      background: var(--card); padding: 18px; border-radius: var(--radius);
-      box-shadow: var(--shadow); border: 1px solid var(--border);
+    .stat-box-1 {
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: #ffffff;
+      padding: 18px;
+      border-radius: var(--radius);
+      box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.35);
     }
-    .stat-label { font-size: 13px; color: var(--muted); font-weight: 600; }
-    .stat-val { font-size: 26px; font-weight: 700; margin-top: 6px; color: var(--text); }
+    .stat-box-2 {
+      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+      color: #ffffff;
+      padding: 18px;
+      border-radius: var(--radius);
+      box-shadow: 0 10px 20px -5px rgba(2, 132, 199, 0.35);
+    }
+    .stat-label { font-size: 12px; opacity: 0.9; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-val { font-size: 26px; font-weight: 800; margin-top: 6px; }
 
-    /* Balance & Expense Lists */
+    /* Lists & Badges */
     .list-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 0; border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
     }
     .list-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .badge-plus { background: var(--green-bg); color: var(--green); font-weight: 700; padding: 5px 10px; border-radius: 8px; font-size: 14px; }
-    .badge-minus { background: var(--red-bg); color: var(--red); font-weight: 700; padding: 5px 10px; border-radius: 8px; font-size: 14px; }
-    .badge-zero { background: #f1f5f9; color: var(--muted); font-weight: 700; padding: 5px 10px; border-radius: 8px; font-size: 14px; }
+    .badge-plus { background: var(--green-bg); color: var(--green); font-weight: 800; padding: 6px 11px; border-radius: 10px; font-size: 13px; }
+    .badge-minus { background: var(--red-bg); color: var(--red); font-weight: 800; padding: 6px 11px; border-radius: 10px; font-size: 13px; }
+    .badge-zero { background: #f1f5f9; color: var(--muted); font-weight: 700; padding: 6px 11px; border-radius: 10px; font-size: 13px; }
+    .badge-amt { background: #eef2ff; color: var(--primary); font-weight: 800; padding: 6px 11px; border-radius: 10px; font-size: 14px; }
 
     /* Forms */
-    .form-group { margin-bottom: 14px; }
-    label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .form-group { margin-bottom: 13px; }
+    label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px; }
     input, select {
-      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px;
-      font-size: 15px; outline: none; background: #fff; transition: 0.2s;
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      font-size: 15px;
+      outline: none;
+      background: #f8fafc;
+      color: var(--text);
+      transition: 0.2s;
     }
-    input:focus, select:focus { border-color: var(--primary); }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
 
     .btn {
-      width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 15px;
-      font-weight: 700; cursor: pointer; transition: 0.2s;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); margin-top: 10px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-accent {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.3);
+    }
+    .btn-outline {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      color: var(--text);
+      margin-top: 10px;
+    }
 
     .hidden { display: none !important; }
-    .subtext { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .subtext { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
     /* Loader Overlay */
     .loader {
-      position: fixed; inset: 0; background: rgba(255, 255, 255, 0.78);
-      display: flex; align-items: center; justify-content: center; z-index: 999;
-      font-weight: 700; color: var(--primary); font-size: 16px; backdrop-filter: blur(2px);
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 17px;
+      backdrop-filter: blur(4px);
     }
   </style>
 </head>
@@ -133,16 +296,30 @@
 
   <div id="loader" class="loader hidden">Loading...</div>
 
-  <!-- 1. PASSWORD LOGIN & CREATE GROUP SCREEN -->
+  <!-- 1. PASSWORD LOGIN (BIG NUMBER KEYPAD) & CREATE GROUP -->
   <div id="authScreen" class="auth-wrapper">
     <div class="auth-card" id="loginBox">
       <span class="brand-badge">MESS EXPENSE TRACKER</span>
-      <h1>Welcome Back</h1>
-      <p>Enter your personal password to open your mess group.</p>
-      <div class="form-group">
-        <label>Password</label>
-        <input type="number" inputmode="numeric" pattern="[0-9]*" id="loginPassword" placeholder="Enter your password" />
+      <h1>Enter PIN</h1>
+      <p>Tap PIN box to open the big number keypad.</p>
+
+      <div id="loginPinDisplay" class="pin-display active-pad" onclick="openNumpad('login')">••••</div>
+
+      <div id="bigNumpad" class="numpad">
+        <button type="button" class="num-key" onclick="pressKey('1')">1</button>
+        <button type="button" class="num-key" onclick="pressKey('2')">2</button>
+        <button type="button" class="num-key" onclick="pressKey('3')">3</button>
+        <button type="button" class="num-key" onclick="pressKey('4')">4</button>
+        <button type="button" class="num-key" onclick="pressKey('5')">5</button>
+        <button type="button" class="num-key" onclick="pressKey('6')">6</button>
+        <button type="button" class="num-key" onclick="pressKey('7')">7</button>
+        <button type="button" class="num-key" onclick="pressKey('8')">8</button>
+        <button type="button" class="num-key" onclick="pressKey('9')">9</button>
+        <button type="button" class="num-key clear-key" onclick="clearPin()">CLR</button>
+        <button type="button" class="num-key" onclick="pressKey('0')">0</button>
+        <button type="button" class="num-key back-key" onclick="backspacePin()">⌫</button>
       </div>
+
       <button class="btn btn-primary" onclick="loginUser()">Unlock Mess</button>
       <button class="btn btn-outline" onclick="toggleAuthMode(true)">+ Create New Mess Group</button>
     </div>
@@ -150,7 +327,7 @@
     <div class="auth-card hidden" id="createGroupBox">
       <span class="brand-badge">NEW GROUP</span>
       <h1>Create Mess Group</h1>
-      <p>Start a new room group and set your personal password.</p>
+      <p>Start a new room group and set your numeric PIN.</p>
       <div class="form-group">
         <label>Group Name (e.g. Group Apple)</label>
         <input type="text" id="newGroupName" placeholder="Enter group name" />
@@ -160,11 +337,11 @@
         <input type="text" id="newAdminName" placeholder="Enter your name" />
       </div>
       <div class="form-group">
-        <label>Set Your Password</label>
-        <input type="password" id="newAdminPass" placeholder="Create unique password" />
+        <label>Set Your Numeric PIN (Numbers Only)</label>
+        <input type="tel" inputmode="numeric" pattern="[0-9]*" id="newAdminPass" placeholder="e.g. 5555" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
       </div>
       <button class="btn btn-primary" onclick="createNewGroup()">Create & Enter</button>
-      <button class="btn btn-outline" onclick="toggleAuthMode(false)">Back to Password Login</button>
+      <button class="btn btn-outline" onclick="toggleAuthMode(false)">Back to PIN Login</button>
     </div>
   </div>
 
@@ -175,7 +352,7 @@
         <h2 id="uiGroupName">Group Apple</h2>
         <span id="uiLoggedUser">Logged in as Member</span>
       </div>
-      <button class="logout-btn" onclick="logout()">Lock / Exit</button>
+      <button class="logout-btn" onclick="logout()">Lock</button>
     </div>
 
     <!-- Navigation Tabs -->
@@ -188,11 +365,11 @@
     <!-- TAB A: EXPENSE ENTRY & DASHBOARD -->
     <div id="tab-dashboard">
       <div class="stats-grid">
-        <div class="stat-box">
+        <div class="stat-box-1">
           <div class="stat-label">Total Spend</div>
           <div class="stat-val" id="uiTotalSpend">0.00</div>
         </div>
-        <div class="stat-box">
+        <div class="stat-box-2">
           <div class="stat-label">Per Head Share</div>
           <div class="stat-val" id="uiPerHead">0.00</div>
         </div>
@@ -263,8 +440,8 @@
             <input type="text" id="addMemName" placeholder="Enter member name" />
           </div>
           <div class="form-group">
-            <label>Assign Login Password</label>
-            <input type="text" id="addMemPass" placeholder="Unique password for this member" />
+            <label>Assign Numeric PIN (Numbers Only)</label>
+            <input type="tel" inputmode="numeric" pattern="[0-9]*" id="addMemPass" placeholder="e.g. 6666" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
           </div>
           <button class="btn btn-primary" onclick="submitNewMember()">+ Add to Group</button>
         </div>
@@ -281,6 +458,7 @@
     // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRtF0LRC1Do8f6Fu4iexxE_d-vKNBVMVu_9OCl6ucvF9dRFt0oWABUm64PdbqHhJCxiA/exec";
 
+    let pinValue = "";
     let appState = {
       user: null,
       group: null,
@@ -293,6 +471,36 @@
     };
 
     document.getElementById("expDate").valueAsDate = new Date();
+
+    function openNumpad() {
+      document.getElementById("bigNumpad").classList.remove("hidden");
+      document.getElementById("loginPinDisplay").classList.add("active-pad");
+    }
+
+    function renderPinDisplay() {
+      const el = document.getElementById("loginPinDisplay");
+      el.innerText = pinValue.length ? pinValue : "••••";
+    }
+
+    function pressKey(digit) {
+      openNumpad();
+      if (pinValue.length < 10) {
+        pinValue += digit;
+        renderPinDisplay();
+      }
+    }
+
+    function backspacePin() {
+      openNumpad();
+      pinValue = pinValue.slice(0, -1);
+      renderPinDisplay();
+    }
+
+    function clearPin() {
+      openNumpad();
+      pinValue = "";
+      renderPinDisplay();
+    }
 
     function showLoader(show) {
       document.getElementById("loader").classList.toggle("hidden", !show);
@@ -321,23 +529,27 @@
     }
 
     async function loginUser() {
-      const password = document.getElementById("loginPassword").value;
-      if (!password) return alert("Please enter your password.");
-      const data = await apiCall({ action: "login", password });
+      if (!pinValue) {
+        openNumpad();
+        return alert("Please enter your numeric PIN.");
+      }
+      const data = await apiCall({ action: "login", password: pinValue });
       if (data.status === "success") {
         appState.user = data.user;
         updateDashboard(data);
         document.getElementById("authScreen").classList.add("hidden");
         document.getElementById("appScreen").classList.remove("hidden");
       } else {
-        alert(data.message || "Login failed");
+        alert(data.message || "Invalid PIN");
       }
     }
 
     async function createNewGroup() {
       const groupName = document.getElementById("newGroupName").value;
       const adminName = document.getElementById("newAdminName").value;
-      const password = document.getElementById("newAdminPass").value;
+      const password = document.getElementById("newAdminPass").value.replace(/[^0-9]/g, "");
+      if (!password) return alert("Please enter numbers only for PIN.");
+
       const data = await apiCall({ action: "createGroup", groupName, adminName, password });
       if (data.status === "success") {
         appState.user = data.user;
@@ -350,7 +562,9 @@
     }
 
     function logout() {
-      document.getElementById("loginPassword").value = "";
+      pinValue = "";
+      renderPinDisplay();
+      openNumpad();
       document.getElementById("appScreen").classList.add("hidden");
       document.getElementById("authScreen").classList.remove("hidden");
     }
@@ -374,7 +588,6 @@
         document.getElementById("uiLoggedUser").innerText = "Logged in as " + appState.user.memberName;
       }
 
-      // Populate PaidBy Dropdown & Members List
       const paidSelect = document.getElementById("expPaidBy");
       const membersList = document.getElementById("uiMembersList");
       paidSelect.innerHTML = "";
@@ -393,11 +606,10 @@
         membersList.innerHTML += `
           <div class="list-row">
             <strong>${m.memberName}</strong>
-            <span class="subtext">Active Member</span>
+            <span class="badge-zero">Active</span>
           </div>`;
       });
 
-      // Calculate Totals
       let totalSpend = 0;
       const expList = document.getElementById("uiExpensesList");
       expList.innerHTML = appState.expenses.length ? "" : "<p class='subtext'>No expenses recorded yet.</p>";
@@ -413,7 +625,7 @@
               <strong>${e.remarks}</strong>
               <div class="subtext">Paid By: ${e.paidBy} • ${e.date}</div>
             </div>
-            <div style="font-weight:700;">${Number(e.amount).toFixed(2)}</div>
+            <span class="badge-amt">${Number(e.amount).toFixed(2)}</span>
           </div>`;
       });
 
@@ -425,7 +637,6 @@
       document.getElementById("uiTotalSpend").innerText = totalSpend.toFixed(2);
       document.getElementById("uiPerHead").innerText = perHead.toFixed(2);
 
-      // Balances (+ / -)
       const balList = document.getElementById("uiBalancesList");
       balList.innerHTML = "";
       let debtors = [];
@@ -454,7 +665,6 @@
           </div>`;
       });
 
-      // Calculate Who Pays Whom
       const planDiv = document.getElementById("uiSettlementPlan");
       planDiv.innerHTML = "";
       let planLines = [];
@@ -482,7 +692,6 @@
       }
       appState.settlementPlanText = planLines.join(" | ");
 
-      // Past Settlements History
       const pastDiv = document.getElementById("uiPastSettlements");
       pastDiv.innerHTML = appState.settlements.length ? "" : "<p class='subtext'>No past settlements yet.</p>";
       appState.settlements.forEach(s => {
@@ -525,8 +734,8 @@
 
     async function submitNewMember() {
       const memberName = document.getElementById("addMemName").value;
-      const password = document.getElementById("addMemPass").value;
-      if (!memberName || !password) return alert("Enter member name and password.");
+      const password = document.getElementById("addMemPass").value.replace(/[^0-9]/g, "");
+      if (!memberName || !password) return alert("Enter member name and numeric PIN.");
 
       const data = await apiCall({
         action: "addMember",
