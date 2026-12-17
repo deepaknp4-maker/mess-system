@@ -102,10 +102,21 @@
       background: var(--card); color: var(--text); padding: 18px 22px;
       border-radius: var(--radius); box-shadow: var(--shadow);
       border: 1px solid rgba(255, 255, 255, 0.85);
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px;
     }
     .topbar h2 { font-size: 22px; font-weight: 800; color: #0f766e; }
     .topbar span { font-size: 13px; color: var(--muted); display: block; margin-top: 3px; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .list-mini-btn {
+      background: #e6f7f4; border: 1.5px solid #99f6e4; padding: 8px 12px;
+      border-radius: 12px; font-weight: 700; font-size: 12px; color: var(--teal-dark);
+      cursor: pointer; display: flex; align-items: center; gap: 5px;
+    }
+    .list-count {
+      background: var(--teal-main); color: #ffffff; font-size: 10px;
+      padding: 1px 6px; border-radius: 99px; font-weight: 800;
+    }
     .logout-btn {
       background: #f0fdfa; border: 1.5px solid #99f6e4; padding: 9px 15px;
       border-radius: 12px; font-weight: 700; font-size: 13px; color: var(--teal-dark); cursor: pointer;
@@ -132,7 +143,10 @@
       background: var(--card); border-radius: var(--radius); padding: 20px;
       box-shadow: var(--shadow); border: 1px solid rgba(255, 255, 255, 0.85); margin-bottom: 16px;
     }
-    .card-title { font-size: 16px; font-weight: 800; margin-bottom: 14px; color: var(--text); }
+    .card-title {
+      font-size: 16px; font-weight: 800; margin-bottom: 14px; color: var(--text);
+      display: flex; justify-content: space-between; align-items: center;
+    }
 
     .summary-card {
       background: var(--card); border-radius: var(--radius); padding: 18px 20px;
@@ -145,13 +159,31 @@
 
     .list-row {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 0; border-bottom: 1px solid #f1f5f9;
+      padding: 12px 0; border-bottom: 1px solid #f1f5f9; gap: 10px;
     }
     .list-row:last-child { border-bottom: none; padding-bottom: 0; }
     .badge-plus { background: var(--green-bg); color: var(--green); font-weight: 800; padding: 6px 11px; border-radius: 10px; font-size: 13px; }
     .badge-minus { background: var(--red-bg); color: var(--red); font-weight: 800; padding: 6px 11px; border-radius: 10px; font-size: 13px; }
     .badge-zero { background: #f0fdfa; color: var(--teal-dark); font-weight: 700; padding: 6px 11px; border-radius: 10px; font-size: 13px; }
     .badge-amt { background: #ccfbf1; color: #0f766e; font-weight: 800; padding: 6px 11px; border-radius: 10px; font-size: 14px; }
+
+    /* Shopping List Styles */
+    .shop-input-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .shop-remove-btn {
+      background: #fee2e2; color: var(--red); border: none; width: 42px; height: 46px;
+      border-radius: 12px; font-weight: 800; font-size: 18px; cursor: pointer; flex-shrink: 0;
+    }
+    .btn-add-field {
+      background: #f0fdfa; border: 1.5px dashed #0d9488; color: var(--teal-dark);
+      padding: 10px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      width: 100%; cursor: pointer; margin-bottom: 12px;
+    }
+    .btn-buy {
+      background: var(--green-bg); color: var(--green); border: 1px solid #86efac;
+      padding: 7px 14px; border-radius: 10px; font-weight: 800; font-size: 12px;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .btn-buy:hover { background: #bbf7d0; }
 
     .form-group { margin-bottom: 13px; }
     label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px; }
@@ -241,13 +273,18 @@
         <h2 id="uiGroupName">Group Apple</h2>
         <span id="uiLoggedUser">Logged in as Member</span>
       </div>
-      <button type="button" class="logout-btn" onclick="logout()">Lock</button>
+      <div class="top-actions">
+        <button type="button" class="list-mini-btn" onclick="openShoppingTab()">
+          List <span class="list-count" id="uiShopBadge">0</span>
+        </button>
+        <button type="button" class="logout-btn" onclick="logout()">Lock</button>
+      </div>
     </div>
 
     <div class="nav-tabs">
-      <button type="button" class="nav-tab active" onclick="switchTab('dashboard', this)">Dashboard</button>
-      <button type="button" class="nav-tab" onclick="switchTab('settlement', this)">Settlement</button>
-      <button type="button" class="nav-tab" onclick="switchTab('members', this)">Members</button>
+      <button type="button" class="nav-tab active" id="nav-dashboard" onclick="switchTab('dashboard', this)">Dashboard</button>
+      <button type="button" class="nav-tab" id="nav-settlement" onclick="switchTab('settlement', this)">Settlement</button>
+      <button type="button" class="nav-tab" id="nav-members" onclick="switchTab('members', this)">Members</button>
     </div>
 
     <div id="tab-dashboard">
@@ -300,6 +337,27 @@
       </div>
     </div>
 
+    <div id="tab-shopping" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Add Shopping Items</span>
+          <button type="button" class="logout-btn" onclick="backToDashboard()">Back</button>
+        </div>
+        <div id="shopInputsContainer">
+          <div class="shop-input-row">
+            <input type="text" class="shop-item-input" placeholder="Item name (e.g. Rice 5kg)" />
+          </div>
+        </div>
+        <button type="button" class="btn-add-field" onclick="addShopInputField()">+ Add Another Item</button>
+        <button type="button" class="btn btn-primary" onclick="saveShoppingList()">Save List</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Pending Items to Buy</div>
+        <div id="uiShoppingList"></div>
+      </div>
+    </div>
+
     <div id="tab-settlement" class="hidden">
       <div class="card">
         <div class="card-title">Final Settlement Breakdown</div>
@@ -341,7 +399,7 @@
 
     let pinValue = "";
     let appState = {
-      user: null, group: null, members: [], expenses: [], settlements: [],
+      user: null, group: null, members: [], expenses: [], settlements: [], shoppingList: [],
       totalSpend: 0, perHead: 0, settlementPlanText: ""
     };
 
@@ -432,9 +490,91 @@
 
     function switchTab(tabName, btn) {
       document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      ["dashboard", "settlement", "members"].forEach(t => {
+      if (btn) btn.classList.add("active");
+      ["dashboard", "settlement", "members", "shopping"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
+      });
+    }
+
+    function openShoppingTab() {
+      switchTab("shopping", null);
+    }
+
+    function backToDashboard() {
+      switchTab("dashboard", document.getElementById("nav-dashboard"));
+    }
+
+    function addShopInputField() {
+      const container = document.getElementById("shopInputsContainer");
+      const row = document.createElement("div");
+      row.className = "shop-input-row";
+      row.innerHTML = `
+        <input type="text" class="shop-item-input" placeholder="Next item name" />
+        <button type="button" class="shop-remove-btn" onclick="this.parentElement.remove()">×</button>
+      `;
+      container.appendChild(row);
+      row.querySelector("input").focus();
+    }
+
+    async function saveShoppingList() {
+      const inputs = document.querySelectorAll(".shop-item-input");
+      const items = [];
+      inputs.forEach(inp => {
+        const val = inp.value.trim();
+        if (val) items.push(val);
+      });
+      if (!items.length) return alert("Enter at least one item.");
+
+      const data = await apiCall({
+        action: "addShoppingItems",
+        groupId: appState.group.groupId,
+        items: items
+      });
+
+      if (data.status === "success") {
+        appState.shoppingList = data.shoppingList || [];
+        document.getElementById("shopInputsContainer").innerHTML = `
+          <div class="shop-input-row">
+            <input type="text" class="shop-item-input" placeholder="Item name (e.g. Rice 5kg)" />
+          </div>`;
+        renderShoppingList();
+      } else {
+        alert(data.message || "Error saving shopping list");
+      }
+    }
+
+    async function markItemBought(itemId) {
+      const data = await apiCall({
+        action: "buyShoppingItem",
+        groupId: appState.group.groupId,
+        itemId: itemId
+      });
+      if (data.status === "success") {
+        appState.shoppingList = data.shoppingList || [];
+        renderShoppingList();
+      } else {
+        alert(data.message || "Error updating item");
+      }
+    }
+
+    function renderShoppingList() {
+      const list = appState.shoppingList || [];
+      document.getElementById("uiShopBadge").innerText = list.length;
+      const div = document.getElementById("uiShoppingList");
+      if (!list.length) {
+        div.innerHTML = "<p class='subtext'>No pending items! Everything is bought.</p>";
+        return;
+      }
+      div.innerHTML = "";
+      list.forEach(item => {
+        div.innerHTML += `
+          <div class="list-row">
+            <div>
+              <strong>${item.itemName}</strong>
+              <div class="subtext">Added: ${item.addedDate}</div>
+            </div>
+            <button type="button" class="btn-buy" onclick="markItemBought('${item.itemId}')">Buy</button>
+          </div>`;
       });
     }
 
@@ -443,6 +583,10 @@
       appState.members = data.members || [];
       appState.expenses = data.expenses || [];
       appState.settlements = data.settlements || [];
+      if (data.shoppingList !== undefined) {
+        appState.shoppingList = data.shoppingList || [];
+      }
+      renderShoppingList();
 
       document.getElementById("uiGroupName").innerText = appState.group.groupName;
       if (appState.user) document.getElementById("uiLoggedUser").innerText = "Logged in as " + appState.user.memberName;
@@ -538,21 +682,21 @@
 
     async function confirmSettleMonth() {
       if (!appState.expenses.length) return alert("No active expenses to settle.");
-      if (!confirm("Are you sure you want to settle all current balances and reset for a new month?")) return;
+      if (!confirm("Are you sure you want to settle all current balances and reset for a new month? This will also clear the Shopping List.")) return;
       const data = await apiCall({
         action: "settleMonth", groupId: appState.group.groupId,
         totalSpend: appState.totalSpend.toFixed(2), perHead: appState.perHead.toFixed(2),
         breakdownSummary: appState.settlementPlanText
       });
-      if (data.status === "success") { updateDashboard(data); alert("Month settled! Balances are reset to 0."); }
+      if (data.status === "success") { updateDashboard(data); alert("Month settled! Balances & Shopping List are reset."); }
       else alert(data.message || "Settlement failed");
     }
 
     if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch((err) => console.log("SW error:", err));
-  });
-}
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => console.log("SW error:", err));
+      });
+    }
   </script>
 </body>
 </html>
