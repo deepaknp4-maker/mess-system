@@ -643,13 +643,13 @@
       alertEl.classList.remove("alert-green", "alert-orange", "alert-red");
       if (perHead > 250) {
         alertEl.classList.add("alert-red");
-        alertEl.innerHTML = "<span>🚨 Mess expenses are very high!</span><span>&gt; 250</span>";
+        alertEl.innerHTML = "<span>🚨 Mess expenses are very high!</span>";
       } else if (perHead > 200) {
         alertEl.classList.add("alert-orange");
-        alertEl.innerHTML = "<span>⚠️ Mess expenses are rising.</span><span>200–250</span>";
+        alertEl.innerHTML = "<span>⚠️ Mess expenses are rising.</span>";
       } else {
         alertEl.classList.add("alert-green");
-        alertEl.innerHTML = "<span>✅ Expenses are under control.</span><span>≤ 200</span>";
+        alertEl.innerHTML = "<span>✅ Expenses are under control.</span>";
       }
     }
 
