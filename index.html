@@ -22,6 +22,8 @@
       --green-bg: #dcfce7;
       --red: #b91c1c;
       --red-bg: #fee2e2;
+      --orange: #c2410c;
+      --orange-bg: #ffedd5;
       --accent: #f97316;
       --shadow: 0 14px 30px -8px rgba(15, 118, 110, 0.18);
       --radius: 22px;
@@ -145,7 +147,7 @@
     }
     .card-title {
       font-size: 16px; font-weight: 800; margin-bottom: 14px; color: var(--text);
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
 
     .summary-card {
@@ -156,6 +158,21 @@
     .summary-row:first-child { border-bottom: 1px solid #e2e8f0; }
     .summary-label { font-size: 17px; font-weight: 600; color: #1e293b; }
     .summary-val { font-size: 24px; font-weight: 800; color: #0f172a; }
+
+    .expense-alert {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .expense-alert.alert-green { background: var(--green-bg); color: var(--green); }
+    .expense-alert.alert-orange { background: var(--orange-bg); color: var(--orange); }
+    .expense-alert.alert-red { background: var(--red-bg); color: var(--red); }
 
     .list-row {
       display: flex; justify-content: space-between; align-items: center;
@@ -184,6 +201,10 @@
       cursor: pointer; flex-shrink: 0;
     }
     .btn-buy:hover { background: #bbf7d0; }
+    .sync-pill {
+      font-size: 11px; font-weight: 700; color: var(--teal-dark);
+      background: #e6f7f4; padding: 3px 9px; border-radius: 99px;
+    }
 
     .form-group { margin-bottom: 13px; }
     label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px; }
@@ -297,6 +318,10 @@
           <span class="summary-label">Per Head Share</span>
           <span class="summary-val" id="uiPerHead">0.00</span>
         </div>
+        <div id="uiExpenseAlert" class="expense-alert alert-green">
+          <span>✅ Expenses are under control.</span>
+          <span>≤ 200</span>
+        </div>
       </div>
 
       <div class="grid-2">
@@ -353,7 +378,10 @@
       </div>
 
       <div class="card">
-        <div class="card-title">Pending Items to Buy</div>
+        <div class="card-title">
+          <span>Pending Items to Buy</span>
+          <span class="sync-pill hidden" id="uiSyncStatus">Syncing...</span>
+        </div>
         <div id="uiShoppingList"></div>
       </div>
     </div>
@@ -398,6 +426,8 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRtF0LRC1Do8f6Fu4iexxE_d-vKNBVMVu_9OCl6ucvF9dRFt0oWABUm64PdbqHhJCxiA/exec";
 
     let pinValue = "";
+    let pendingBuyIds = new Set();
+    let activeSyncCount = 0;
     let appState = {
       user: null, group: null, members: [], expenses: [], settlements: [], shoppingList: [],
       totalSpend: 0, perHead: 0, settlementPlanText: ""
@@ -434,22 +464,31 @@
       document.getElementById("loader").classList.toggle("hidden", !show);
     }
 
+    function setSyncIndicator(active) {
+      const pill = document.getElementById("uiSyncStatus");
+      if (!pill) return;
+      pill.classList.toggle("hidden", !active);
+    }
+
     function toggleAuthMode(isCreate) {
       document.getElementById("loginBox").classList.toggle("hidden", isCreate);
       document.getElementById("createGroupBox").classList.toggle("hidden", !isCreate);
     }
 
-    async function apiCall(payload) {
-      showLoader(true);
+    async function apiCall(payload, options = {}) {
+      const silent = Boolean(options.silent);
+      if (!silent) showLoader(true);
       try {
         const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
         const data = await res.json();
-        showLoader(false);
+        if (!silent) showLoader(false);
         return data;
       } catch (err) {
-        showLoader(false);
-        alert("Connection error. Check your Apps Script deployment access.");
-        return { status: "error" };
+        if (!silent) showLoader(false);
+        if (!options.suppressAlert) {
+          alert("Connection error. Check your Apps Script deployment access.");
+        }
+        return { status: "error", message: "Connection error" };
       }
     }
 
@@ -533,6 +572,7 @@
 
       if (data.status === "success") {
         appState.shoppingList = data.shoppingList || [];
+        pendingBuyIds.clear();
         document.getElementById("shopInputsContainer").innerHTML = `
           <div class="shop-input-row">
             <input type="text" class="shop-item-input" placeholder="Item name (e.g. Rice 5kg)" />
@@ -543,30 +583,48 @@
       }
     }
 
-    async function markItemBought(itemId) {
-      const data = await apiCall({
+    function markItemBought(itemId) {
+      const key = String(itemId);
+      if (pendingBuyIds.has(key)) return;
+
+      pendingBuyIds.add(key);
+      renderShoppingList();
+
+      activeSyncCount += 1;
+      setSyncIndicator(true);
+
+      apiCall({
         action: "buyShoppingItem",
         groupId: appState.group.groupId,
         itemId: itemId
+      }, { silent: true, suppressAlert: true }).then(data => {
+        activeSyncCount = Math.max(0, activeSyncCount - 1);
+        setSyncIndicator(activeSyncCount > 0);
+
+        if (data && data.status === "success") {
+          appState.shoppingList = data.shoppingList || [];
+          pendingBuyIds.delete(key);
+          renderShoppingList();
+        } else {
+          pendingBuyIds.delete(key);
+          renderShoppingList();
+          alert((data && data.message) || "Could not sync bought item. Please try again.");
+        }
       });
-      if (data.status === "success") {
-        appState.shoppingList = data.shoppingList || [];
-        renderShoppingList();
-      } else {
-        alert(data.message || "Error updating item");
-      }
     }
 
     function renderShoppingList() {
-      const list = appState.shoppingList || [];
-      document.getElementById("uiShopBadge").innerText = list.length;
+      const visibleList = (appState.shoppingList || []).filter(
+        item => !pendingBuyIds.has(String(item.itemId))
+      );
+      document.getElementById("uiShopBadge").innerText = visibleList.length;
       const div = document.getElementById("uiShoppingList");
-      if (!list.length) {
+      if (!visibleList.length) {
         div.innerHTML = "<p class='subtext'>No pending items! Everything is bought.</p>";
         return;
       }
       div.innerHTML = "";
-      list.forEach(item => {
+      visibleList.forEach(item => {
         div.innerHTML += `
           <div class="list-row">
             <div>
@@ -578,6 +636,23 @@
       });
     }
 
+    function renderExpenseAlert(perHead) {
+      const alertEl = document.getElementById("uiExpenseAlert");
+      if (!alertEl) return;
+
+      alertEl.classList.remove("alert-green", "alert-orange", "alert-red");
+      if (perHead > 250) {
+        alertEl.classList.add("alert-red");
+        alertEl.innerHTML = "<span>🚨 Mess expenses are very high!</span><span>&gt; 250</span>";
+      } else if (perHead > 200) {
+        alertEl.classList.add("alert-orange");
+        alertEl.innerHTML = "<span>⚠️ Mess expenses are rising.</span><span>200–250</span>";
+      } else {
+        alertEl.classList.add("alert-green");
+        alertEl.innerHTML = "<span>✅ Expenses are under control.</span><span>≤ 200</span>";
+      }
+    }
+
     function updateDashboard(data) {
       appState.group = data.group;
       appState.members = data.members || [];
@@ -585,6 +660,7 @@
       appState.settlements = data.settlements || [];
       if (data.shoppingList !== undefined) {
         appState.shoppingList = data.shoppingList || [];
+        pendingBuyIds.clear();
       }
       renderShoppingList();
 
@@ -620,6 +696,7 @@
       appState.totalSpend = totalSpend; appState.perHead = perHead;
       document.getElementById("uiTotalSpend").innerText = totalSpend.toFixed(2);
       document.getElementById("uiPerHead").innerText = perHead.toFixed(2);
+      renderExpenseAlert(perHead);
 
       const balList = document.getElementById("uiBalancesList");
       balList.innerHTML = "";
