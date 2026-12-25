@@ -160,19 +160,20 @@
     .summary-val { font-size: 24px; font-weight: 800; color: #0f172a; }
 
     .expense-alert {
-      margin-top: 10px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      margin-top: 10px; padding: 8px 12px; border-radius: 12px;
+      font-size: 12.5px; font-weight: 700; display: flex;
+      align-items: center; justify-content: space-between; gap: 8px;
     }
     .expense-alert.alert-green { background: var(--green-bg); color: var(--green); }
     .expense-alert.alert-orange { background: var(--orange-bg); color: var(--orange); }
     .expense-alert.alert-red { background: var(--red-bg); color: var(--red); }
+
+    .lock-box {
+      background: #fff7ed; border: 1.5px solid #fdba74; border-radius: 16px;
+      padding: 16px; text-align: center;
+    }
+    .lock-box p { font-size: 13.5px; font-weight: 600; color: #9a3412; margin-bottom: 10px; }
+    .lock-status-list { font-size: 12px; color: #7c2d12; margin-bottom: 12px; }
 
     .list-row {
       display: flex; justify-content: space-between; align-items: center;
@@ -200,11 +201,24 @@
       padding: 7px 14px; border-radius: 10px; font-weight: 800; font-size: 12px;
       cursor: pointer; flex-shrink: 0;
     }
-    .btn-buy:hover { background: #bbf7d0; }
     .sync-pill {
       font-size: 11px; font-weight: 700; color: var(--teal-dark);
       background: #e6f7f4; padding: 3px 9px; border-radius: 99px;
     }
+
+    /* Approval Popup Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center;
+      padding: 18px; z-index: 1000;
+    }
+    .modal-card {
+      background: #ffffff; width: 100%; max-width: 390px; border-radius: 22px;
+      padding: 22px; box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+    }
+    .modal-card h3 { font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
+    .modal-card p { font-size: 13.5px; color: #475569; margin-bottom: 16px; line-height: 1.45; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .form-group { margin-bottom: 13px; }
     label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px; }
@@ -219,6 +233,7 @@
     }
     .btn-primary { background: linear-gradient(135deg, #0d9488, #10b981); color: #ffffff; }
     .btn-accent { background: linear-gradient(135deg, #f97316, #ea580c); color: #ffffff; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
     .btn-outline { background: #f0fdfa; border: 1.5px solid #99f6e4; color: var(--teal-dark); margin-top: 10px; }
 
     .hidden { display: none !important; }
@@ -239,6 +254,18 @@
   </div>
 
   <div id="loader" class="loader hidden">Loading...</div>
+
+  <!-- Approval Notification Popup -->
+  <div id="approvalModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>⚠️ Limit Approval Needed</h3>
+      <p id="approvalModalText">Mess expenses have crossed the per-head limit. Do you approve adding new expenses?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" onclick="submitApprovalVote('Approved')">Approve</button>
+        <button type="button" class="btn btn-danger" onclick="submitApprovalVote('Rejected')">Not Approve</button>
+      </div>
+    </div>
+  </div>
 
   <div id="authScreen" class="auth-wrapper">
     <div class="auth-card" id="loginBox">
@@ -283,6 +310,10 @@
         <label>Set Your Numeric PIN (Numbers Only)</label>
         <input type="tel" inputmode="numeric" pattern="[0-9]*" id="newAdminPass" placeholder="e.g. 5555" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
       </div>
+      <div class="form-group">
+        <label>Per-Head Expense Limit (e.g. 200)</label>
+        <input type="number" id="newPerHeadLimit" placeholder="200" value="200" />
+      </div>
       <button type="button" class="btn btn-primary" onclick="createNewGroup()">Create &amp; Enter</button>
       <button type="button" class="btn btn-outline" onclick="toggleAuthMode(false)">Back to PIN Login</button>
     </div>
@@ -320,7 +351,7 @@
         </div>
         <div id="uiExpenseAlert" class="expense-alert alert-green">
           <span>✅ Expenses are under control.</span>
-          <span>≤ 200</span>
+          <span id="uiLimitLabel">≤ 200</span>
         </div>
       </div>
 
@@ -332,27 +363,38 @@
 
         <div class="card">
           <div class="card-title">Add Expense</div>
-          <div class="grid-2" style="gap: 10px; margin-bottom: 0;">
-            <div class="form-group">
-              <label>Paid By</label>
-              <select id="expPaidBy"></select>
-            </div>
-            <div class="form-group">
-              <label>Amount</label>
-              <input type="number" id="expAmount" placeholder="0.00" step="0.01" />
-            </div>
+
+          <!-- Shown when Per-Head Limit is crossed and not yet fully approved -->
+          <div id="expenseLockBox" class="lock-box hidden">
+            <p id="lockBoxMessage">You have crossed the per-head limit. Members' approval is required to add expenses.</p>
+            <div id="lockBoxDetails" class="lock-status-list"></div>
+            <button type="button" class="btn btn-accent" id="btnRequestApproval" onclick="requestLimitApproval()">Request Approval</button>
           </div>
-          <div class="grid-2" style="gap: 10px; margin-bottom: 0;">
-            <div class="form-group">
-              <label>Date</label>
-              <input type="date" id="expDate" />
+
+          <!-- Normal Add Expense Form -->
+          <div id="expenseFormBox">
+            <div class="grid-2" style="gap: 10px; margin-bottom: 0;">
+              <div class="form-group">
+                <label>Paid By</label>
+                <select id="expPaidBy"></select>
+              </div>
+              <div class="form-group">
+                <label>Amount</label>
+                <input type="number" id="expAmount" placeholder="0.00" step="0.01" />
+              </div>
             </div>
-            <div class="form-group">
-              <label>Remarks / Shop</label>
-              <input type="text" id="expRemarks" placeholder="e.g. Supermarket" />
+            <div class="grid-2" style="gap: 10px; margin-bottom: 0;">
+              <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="expDate" />
+              </div>
+              <div class="form-group">
+                <label>Remarks / Shop</label>
+                <input type="text" id="expRemarks" placeholder="e.g. Supermarket" />
+              </div>
             </div>
+            <button type="button" class="btn btn-primary" onclick="submitExpense()">Save Expense</button>
           </div>
-          <button type="button" class="btn btn-primary" onclick="submitExpense()">Save Expense</button>
         </div>
       </div>
 
@@ -430,7 +472,7 @@
     let activeSyncCount = 0;
     let appState = {
       user: null, group: null, members: [], expenses: [], settlements: [], shoppingList: [],
-      totalSpend: 0, perHead: 0, settlementPlanText: ""
+      limitApproval: null, totalSpend: 0, perHead: 0, settlementPlanText: ""
     };
 
     document.getElementById("expDate").valueAsDate = new Date();
@@ -509,8 +551,9 @@
       const groupName = document.getElementById("newGroupName").value;
       const adminName = document.getElementById("newAdminName").value;
       const password = document.getElementById("newAdminPass").value.replace(/[^0-9]/g, "");
+      const perHeadLimit = Number(document.getElementById("newPerHeadLimit").value) || 200;
       if (!password) return alert("Please enter numbers only for PIN.");
-      const data = await apiCall({ action: "createGroup", groupName, adminName, password });
+      const data = await apiCall({ action: "createGroup", groupName, adminName, password, perHeadLimit });
       if (data.status === "success") {
         appState.user = data.user;
         updateDashboard(data);
@@ -523,6 +566,7 @@
 
     function logout() {
       pinValue = ""; renderPinDisplay(); openNumpad();
+      document.getElementById("approvalModal").classList.add("hidden");
       document.getElementById("appScreen").classList.add("hidden");
       document.getElementById("authScreen").classList.remove("hidden");
     }
@@ -535,13 +579,8 @@
       });
     }
 
-    function openShoppingTab() {
-      switchTab("shopping", null);
-    }
-
-    function backToDashboard() {
-      switchTab("dashboard", document.getElementById("nav-dashboard"));
-    }
+    function openShoppingTab() { switchTab("shopping", null); }
+    function backToDashboard() { switchTab("dashboard", document.getElementById("nav-dashboard")); }
 
     function addShopInputField() {
       const container = document.getElementById("shopInputsContainer");
@@ -639,17 +678,114 @@
     function renderExpenseAlert(perHead) {
       const alertEl = document.getElementById("uiExpenseAlert");
       if (!alertEl) return;
+      const limit = Number((appState.group && appState.group.perHeadLimit) || 200);
+      const highThreshold = limit * 1.25;
 
       alertEl.classList.remove("alert-green", "alert-orange", "alert-red");
-      if (perHead > 250) {
+      if (perHead > highThreshold) {
         alertEl.classList.add("alert-red");
-        alertEl.innerHTML = "<span>🚨 Mess expenses are very high!</span>";
-      } else if (perHead > 200) {
+        alertEl.innerHTML = `<span>🚨 Mess expenses are very high!</span><span>&gt; ${highThreshold.toFixed(0)}</span>`;
+      } else if (perHead > limit) {
         alertEl.classList.add("alert-orange");
-        alertEl.innerHTML = "<span>⚠️ Mess expenses are rising.</span>";
+        alertEl.innerHTML = `<span>⚠️ Mess expenses are rising.</span><span>${limit}–${highThreshold.toFixed(0)}</span>`;
       } else {
         alertEl.classList.add("alert-green");
-        alertEl.innerHTML = "<span>✅ Expenses are under control.</span>";
+        alertEl.innerHTML = `<span>✅ Expenses are under control.</span><span>≤ ${limit}</span>`;
+      }
+    }
+
+    function renderLimitLockAndPopup() {
+      const limit = Number((appState.group && appState.group.perHeadLimit) || 200);
+      const approval = appState.limitApproval;
+      const lockBox = document.getElementById("expenseLockBox");
+      const formBox = document.getElementById("expenseFormBox");
+      const msgEl = document.getElementById("lockBoxMessage");
+      const detEl = document.getElementById("lockBoxDetails");
+      const btnEl = document.getElementById("btnRequestApproval");
+      const modal = document.getElementById("approvalModal");
+
+      const crossed = appState.perHead >= limit;
+      const approved = approval && approval.status === "Approved";
+
+      if (!crossed || approved) {
+        lockBox.classList.add("hidden");
+        formBox.classList.remove("hidden");
+        modal.classList.add("hidden");
+        return;
+      }
+
+      // Limit crossed and not yet approved by everyone
+      lockBox.classList.remove("hidden");
+      formBox.classList.add("hidden");
+
+      const currentMemberName = appState.user ? appState.user.memberName : "";
+      const votes = (approval && approval.votes) || {};
+      const rejectedNames = [];
+      const pendingNames = [];
+
+      appState.members.forEach(m => {
+        const v = votes[m.memberName] || "Pending";
+        if (v === "Rejected") rejectedNames.push(m.memberName);
+        else if (v !== "Approved") pendingNames.push(m.memberName);
+      });
+
+      if (!approval) {
+        msgEl.innerText = `You have crossed the per-head limit (${limit}). Members' approval is required.`;
+        detEl.innerHTML = "";
+        btnEl.innerText = "Request Approval";
+        btnEl.classList.remove("hidden");
+        modal.classList.add("hidden");
+      } else if (approval.status === "Rejected") {
+        msgEl.innerText = `You have crossed the per-head limit (${limit}). Approval rejected.`;
+        detEl.innerHTML = `<strong>${rejectedNames.join(", ")} rejected.</strong>`;
+        btnEl.innerText = "Request Again";
+        btnEl.classList.remove("hidden");
+        modal.classList.add("hidden");
+      } else {
+        // Pending
+        msgEl.innerText = `Waiting for members' approval to add expenses.`;
+        detEl.innerHTML = pendingNames.length ? `Pending: ${pendingNames.join(", ")}` : "";
+        btnEl.classList.add("hidden");
+
+        // Show popup modal to any member whose vote is still Pending (including requester)
+        if (currentMemberName && (votes[currentMemberName] === "Pending" || !votes[currentMemberName])) {
+          document.getElementById("approvalModalText").innerText =
+            `${approval.requestedBy} requested approval to add expenses above the per-head limit (${limit}).`;
+          modal.classList.remove("hidden");
+        } else {
+          modal.classList.add("hidden");
+        }
+      }
+    }
+
+    async function requestLimitApproval() {
+      const requestedBy = appState.user ? appState.user.memberName : "Member";
+      const data = await apiCall({
+        action: "requestLimitApproval",
+        groupId: appState.group.groupId,
+        requestedBy: requestedBy
+      });
+      if (data.status === "success") {
+        updateDashboard(data);
+      } else {
+        alert(data.message || "Could not send request.");
+      }
+    }
+
+    async function submitApprovalVote(vote) {
+      const memberName = appState.user ? appState.user.memberName : "";
+      if (!memberName) return;
+      document.getElementById("approvalModal").classList.add("hidden");
+      const data = await apiCall({
+        action: "voteLimitApproval",
+        groupId: appState.group.groupId,
+        memberName: memberName,
+        vote: vote
+      });
+      if (data.status === "success") {
+        updateDashboard(data);
+      } else {
+        alert(data.message || "Could not save your vote.");
       }
     }
 
@@ -661,6 +797,9 @@
       if (data.shoppingList !== undefined) {
         appState.shoppingList = data.shoppingList || [];
         pendingBuyIds.clear();
+      }
+      if (data.limitApproval !== undefined) {
+        appState.limitApproval = data.limitApproval;
       }
       renderShoppingList();
 
@@ -697,6 +836,7 @@
       document.getElementById("uiTotalSpend").innerText = totalSpend.toFixed(2);
       document.getElementById("uiPerHead").innerText = perHead.toFixed(2);
       renderExpenseAlert(perHead);
+      renderLimitLockAndPopup();
 
       const balList = document.getElementById("uiBalancesList");
       balList.innerHTML = "";
