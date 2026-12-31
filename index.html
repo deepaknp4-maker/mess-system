@@ -245,6 +245,72 @@
     .modal-card p { font-size: 13.5px; color: #475569; margin-bottom: 14px; line-height: 1.45; }
     .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
+    /* Past Settlement History Clickable & Modal Details */
+    .settlement-row {
+      cursor: pointer;
+      border-radius: 14px;
+      padding: 12px 10px !important;
+      margin: 0 -10px;
+      transition: background 0.15s ease;
+    }
+    .settlement-row:hover {
+      background: #f0fdfa;
+    }
+    .settlement-row:active {
+      background: #ccfbf1;
+    }
+    .settle-detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .settle-stat-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .settle-stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .settle-stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--teal-dark);
+      margin-top: 2px;
+    }
+    .settle-detail-list {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .settle-detail-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 13.5px;
+      gap: 8px;
+    }
+    .settle-detail-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .settle-detail-item:first-child {
+      padding-top: 0;
+    }
+
     .form-group { margin-bottom: 13px; }
     label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px; }
     input, select {
@@ -318,6 +384,27 @@
         <button type="button" class="btn btn-outline" style="margin-top: 0;" onclick="closeSettlePinModal()">Cancel</button>
         <button type="button" class="btn btn-accent" onclick="submitConfirmedSettlement()">Confirm</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Past Settlement Details Popup -->
+  <div id="pastSettlementModal" class="modal-overlay hidden" onclick="if(event.target === this) closePastSettlementModal()">
+    <div class="modal-card">
+      <h3>📋 Settlement Details</h3>
+      <p id="psModalDate" style="margin-bottom: 12px; font-weight: 600;"></p>
+      <div class="settle-detail-grid">
+        <div class="settle-stat-box">
+          <div class="settle-stat-label">Total Spend</div>
+          <div class="settle-stat-val" id="psModalTotal">0.00</div>
+        </div>
+        <div class="settle-stat-box">
+          <div class="settle-stat-label">Per Head</div>
+          <div class="settle-stat-val" id="psModalPerHead">0.00</div>
+        </div>
+      </div>
+      <div style="font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 6px; text-transform: uppercase;">Who Pays Whom</div>
+      <div id="psModalBreakdown" class="settle-detail-list"></div>
+      <button type="button" class="btn btn-primary" onclick="closePastSettlementModal()">Close</button>
     </div>
   </div>
 
@@ -648,6 +735,7 @@
       pinValue = ""; renderPinDisplay(); openNumpad();
       toggleLimitEdit(false);
       closeSettlePinModal();
+      closePastSettlementModal();
       document.getElementById("approvalModal").classList.add("hidden");
       document.getElementById("appScreen").classList.add("hidden");
       document.getElementById("authScreen").classList.remove("hidden");
@@ -946,6 +1034,52 @@
       document.getElementById("settlePinModal").classList.add("hidden");
     }
 
+    function openPastSettlementModal(index) {
+      const s = (appState.settlements || [])[index];
+      if (!s) return;
+
+      let rawSummary = String(s.summary || "All settled");
+      let settledBy = "";
+
+      const byMatch = rawSummary.match(/\s*\(by\s+([^)]+)\)\s*$/i);
+      if (byMatch) {
+        settledBy = byMatch[1].trim();
+        rawSummary = rawSummary.replace(byMatch[0], "").trim();
+      }
+
+      document.getElementById("psModalDate").innerText =
+        `Settled on ${s.settledDate}` + (settledBy ? ` • By ${settledBy}` : "");
+      document.getElementById("psModalTotal").innerText = Number(s.totalSpend || 0).toFixed(2);
+      document.getElementById("psModalPerHead").innerText = Number(s.perHead || 0).toFixed(2);
+
+      const listEl = document.getElementById("psModalBreakdown");
+      const parts = rawSummary.split(" | ").map(p => p.trim()).filter(Boolean);
+
+      if (!parts.length) {
+        listEl.innerHTML = "<div class='subtext'>No transfer breakdown recorded.</div>";
+      } else {
+        listEl.innerHTML = parts.map(part => {
+          const colonIdx = part.lastIndexOf(":");
+          if (colonIdx > -1) {
+            const label = part.slice(0, colonIdx).trim();
+            const amt = part.slice(colonIdx + 1).trim();
+            return `
+              <div class="settle-detail-item">
+                <span>${label}</span>
+                <span class="badge-minus" style="padding: 4px 9px; font-size: 12.5px;">${amt}</span>
+              </div>`;
+          }
+          return `<div class="settle-detail-item"><span>${part}</span></div>`;
+        }).join("");
+      }
+
+      document.getElementById("pastSettlementModal").classList.remove("hidden");
+    }
+
+    function closePastSettlementModal() {
+      document.getElementById("pastSettlementModal").classList.add("hidden");
+    }
+
     async function submitConfirmedSettlement() {
       const confirmPin = document.getElementById("settleConfirmPin").value.replace(/[^0-9]/g, "");
       if (!confirmPin) return alert("Please enter your PIN to settle.");
@@ -1059,8 +1193,15 @@
 
       const pastDiv = document.getElementById("uiPastSettlements");
       pastDiv.innerHTML = appState.settlements.length ? "" : "<p class='subtext'>No past settlements yet.</p>";
-      appState.settlements.forEach(s => {
-        pastDiv.innerHTML += `<div class="list-row"><div><strong>Settled on ${s.settledDate}</strong><div class="subtext">${s.summary}</div></div><span class="badge-plus">Total: ${Number(s.totalSpend).toFixed(2)}</span></div>`;
+      appState.settlements.forEach((s, idx) => {
+        pastDiv.innerHTML += `
+          <div class="list-row settlement-row" onclick="openPastSettlementModal(${idx})">
+            <div>
+              <strong>Settled on ${s.settledDate}</strong>
+              <div class="subtext">Tap to view details</div>
+            </div>
+            <span class="badge-plus">Total: ${Number(s.totalSpend).toFixed(2)}</span>
+          </div>`;
       });
     }
 
@@ -1096,3 +1237,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
