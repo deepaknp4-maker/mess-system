@@ -193,6 +193,13 @@
       border-radius: 12px; padding: 12px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
 
+    .settlement-actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 600px) { .settlement-actions { grid-template-columns: 1fr 1fr; } }
+
+    .btn-whatsapp {
+      background: #16a34a; color: #ffffff;
+    }
+
     .list-row {
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 0; border-bottom: 1px solid #f1f5f9; gap: 10px;
@@ -224,7 +231,7 @@
       background: #e6f7f4; padding: 3px 9px; border-radius: 99px;
     }
 
-    /* Approval Popup Modal */
+    /* Popup Modal */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
       display: flex; align-items: center; justify-content: center;
@@ -235,7 +242,7 @@
       padding: 22px; box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
     }
     .modal-card h3 { font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
-    .modal-card p { font-size: 13.5px; color: #475569; margin-bottom: 16px; line-height: 1.45; }
+    .modal-card p { font-size: 13.5px; color: #475569; margin-bottom: 14px; line-height: 1.45; }
     .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .form-group { margin-bottom: 13px; }
@@ -281,6 +288,21 @@
       <div class="modal-actions">
         <button type="button" class="btn btn-primary" onclick="submitApprovalVote('Approved')">Approve</button>
         <button type="button" class="btn btn-danger" onclick="submitApprovalVote('Rejected')">Not Approve</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settlement PIN Confirmation Popup -->
+  <div id="settlePinModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h3>🔒 Confirm Settlement</h3>
+      <p>Enter your numeric PIN to settle this month and clear the shopping list.</p>
+      <div class="form-group">
+        <input type="tel" inputmode="numeric" pattern="[0-9]*" id="settleConfirmPin" placeholder="Enter your PIN" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" style="margin-top: 0;" onclick="closeSettlePinModal()">Cancel</button>
+        <button type="button" class="btn btn-accent" onclick="submitConfirmedSettlement()">Confirm</button>
       </div>
     </div>
   </div>
@@ -448,7 +470,10 @@
       <div class="card">
         <div class="card-title">Final Settlement Breakdown</div>
         <div id="uiSettlementPlan" style="margin-bottom: 18px;"></div>
-        <button type="button" class="btn btn-accent" onclick="confirmSettleMonth()">Settle &amp; Start New Month</button>
+        <div class="settlement-actions">
+          <button type="button" class="btn btn-whatsapp" onclick="shareSettlementWhatsApp()">Share on WhatsApp</button>
+          <button type="button" class="btn btn-accent" onclick="openSettlePinModal()">Settle &amp; Start New Month</button>
+        </div>
       </div>
 
       <div class="card">
@@ -504,7 +529,7 @@
     let activeSyncCount = 0;
     let appState = {
       user: null, group: null, members: [], expenses: [], settlements: [], shoppingList: [],
-      limitApproval: null, totalSpend: 0, perHead: 0, settlementPlanText: ""
+      limitApproval: null, paidMap: {}, totalSpend: 0, perHead: 0, settlementPlanText: ""
     };
 
     document.getElementById("expDate").valueAsDate = new Date();
@@ -599,6 +624,7 @@
     function logout() {
       pinValue = ""; renderPinDisplay(); openNumpad();
       toggleLimitEdit(false);
+      closeSettlePinModal();
       document.getElementById("approvalModal").classList.add("hidden");
       document.getElementById("appScreen").classList.add("hidden");
       document.getElementById("authScreen").classList.remove("hidden");
@@ -851,6 +877,76 @@
       }
     }
 
+    function buildSettlementWhatsAppMessage() {
+      const groupName = (appState.group && appState.group.groupName) || "Mess Group";
+      const lines = [
+        `*${groupName} - Monthly Settlement*`,
+        `Total Spend: ${Number(appState.totalSpend || 0).toFixed(2)}`,
+        `Per Head Share: ${Number(appState.perHead || 0).toFixed(2)}`,
+        "",
+        "*Paid by Members:*"
+      ];
+
+      appState.members.forEach(m => {
+        const spent = Number((appState.paidMap && appState.paidMap[m.memberName]) || 0);
+        lines.push(`• ${m.memberName}: ${spent.toFixed(2)}`);
+      });
+
+      lines.push("", "*Who Pays Whom:*");
+      if (appState.settlementPlanText) {
+        appState.settlementPlanText.split(" | ").forEach(part => {
+          if (part.trim()) lines.push(`• ${part.trim()}`);
+        });
+      } else {
+        lines.push("• All balances are settled.");
+      }
+
+      return lines.join("\n");
+    }
+
+    function shareSettlementWhatsApp() {
+      const text = buildSettlementWhatsAppMessage();
+      const url = "https://wa.me/?text=" + encodeURIComponent(text);
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function openSettlePinModal() {
+      if (!appState.expenses.length) return alert("No active expenses to settle.");
+      const inp = document.getElementById("settleConfirmPin");
+      inp.value = "";
+      document.getElementById("settlePinModal").classList.remove("hidden");
+      inp.focus();
+    }
+
+    function closeSettlePinModal() {
+      document.getElementById("settleConfirmPin").value = "";
+      document.getElementById("settlePinModal").classList.add("hidden");
+    }
+
+    async function submitConfirmedSettlement() {
+      const confirmPin = document.getElementById("settleConfirmPin").value.replace(/[^0-9]/g, "");
+      if (!confirmPin) return alert("Please enter your PIN to settle.");
+
+      const memberName = appState.user ? appState.user.memberName : "";
+      const data = await apiCall({
+        action: "settleMonth",
+        groupId: appState.group.groupId,
+        memberName: memberName,
+        pin: confirmPin,
+        totalSpend: appState.totalSpend.toFixed(2),
+        perHead: appState.perHead.toFixed(2),
+        breakdownSummary: appState.settlementPlanText
+      });
+
+      if (data.status === "success") {
+        closeSettlePinModal();
+        updateDashboard(data);
+        alert("Month settled! Balances & Shopping List are reset.");
+      } else {
+        alert(data.message || "Settlement failed");
+      }
+    }
+
     function updateDashboard(data) {
       appState.group = data.group;
       appState.members = data.members || [];
@@ -894,6 +990,8 @@
         if (paidMap.hasOwnProperty(e.paidBy)) paidMap[e.paidBy] += Number(e.amount);
         expList.innerHTML += `<div class="list-row"><div><strong>${e.remarks}</strong><div class="subtext">Paid By: ${e.paidBy} • ${e.date}</div></div><span class="badge-amt">${Number(e.amount).toFixed(2)}</span></div>`;
       });
+
+      appState.paidMap = paidMap;
 
       const count = appState.members.length || 1;
       const perHead = totalSpend / count;
@@ -960,18 +1058,6 @@
         document.getElementById("addMemName").value = ""; document.getElementById("addMemPass").value = "";
         updateDashboard(data); alert("Member added successfully!");
       } else alert(data.message || "Error adding member");
-    }
-
-    async function confirmSettleMonth() {
-      if (!appState.expenses.length) return alert("No active expenses to settle.");
-      if (!confirm("Are you sure you want to settle all current balances and reset for a new month? This will also clear the Shopping List.")) return;
-      const data = await apiCall({
-        action: "settleMonth", groupId: appState.group.groupId,
-        totalSpend: appState.totalSpend.toFixed(2), perHead: appState.perHead.toFixed(2),
-        breakdownSummary: appState.settlementPlanText
-      });
-      if (data.status === "success") { updateDashboard(data); alert("Month settled! Balances & Shopping List are reset."); }
-      else alert(data.message || "Settlement failed");
     }
 
     if ("serviceWorker" in navigator) {
