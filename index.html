@@ -265,10 +265,20 @@
     .subtext { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
     .loader {
-      position: fixed; inset: 0; background: rgba(240, 253, 250, 0.85);
-      display: flex; align-items: center; justify-content: center; z-index: 999;
-      font-weight: 800; color: var(--teal-dark); font-size: 17px;
+      position: fixed; inset: 0; background: rgba(240, 253, 250, 0.9);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; z-index: 999; font-weight: 800; color: var(--teal-dark); font-size: 17px;
+      backdrop-filter: blur(4px);
     }
+    .loader-gif {
+      width: 130px; height: 130px; object-fit: contain; border-radius: 18px;
+    }
+    .loader-fallback-spinner {
+      width: 44px; height: 44px; border: 4px solid #99f6e4;
+      border-top-color: var(--teal-main); border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
@@ -278,7 +288,11 @@
     <div class="blob-2"></div>
   </div>
 
-  <div id="loader" class="loader hidden">Loading...</div>
+  <div id="loader" class="loader hidden">
+    <img id="loaderGif" src="./Food.gif" alt="Loading..." class="loader-gif" />
+    <div id="loaderFallback" class="loader-fallback-spinner hidden"></div>
+    <span>Loading...</span>
+  </div>
 
   <!-- Approval Notification Popup -->
   <div id="approvalModal" class="modal-overlay hidden">
@@ -533,6 +547,15 @@
     };
 
     document.getElementById("expDate").valueAsDate = new Date();
+
+    const loaderGifEl = document.getElementById("loaderGif");
+    const loaderFallbackEl = document.getElementById("loaderFallback");
+    if (loaderGifEl) {
+      loaderGifEl.addEventListener("error", () => {
+        loaderGifEl.classList.add("hidden");
+        if (loaderFallbackEl) loaderFallbackEl.classList.remove("hidden");
+      });
+    }
 
     function openNumpad() {
       document.getElementById("bigNumpad").classList.remove("hidden");
