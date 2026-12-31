@@ -310,7 +310,7 @@
   <div id="settlePinModal" class="modal-overlay hidden">
     <div class="modal-card">
       <h3>🔒 Confirm Settlement</h3>
-      <p>Enter your numeric PIN to settle this month and clear the shopping list.</p>
+      <p>Enter your numeric PIN to settle this month. Your shopping reminder list will stay untouched.</p>
       <div class="form-group">
         <input type="tel" inputmode="numeric" pattern="[0-9]*" id="settleConfirmPin" placeholder="Enter your PIN" oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
       </div>
@@ -951,11 +951,13 @@
       if (!confirmPin) return alert("Please enter your PIN to settle.");
 
       const memberName = appState.user ? appState.user.memberName : "";
+      const savedShoppingList = [...(appState.shoppingList || [])];
       const data = await apiCall({
         action: "settleMonth",
         groupId: appState.group.groupId,
         memberName: memberName,
         pin: confirmPin,
+        clearShoppingList: false,
         totalSpend: appState.totalSpend.toFixed(2),
         perHead: appState.perHead.toFixed(2),
         breakdownSummary: appState.settlementPlanText
@@ -963,8 +965,11 @@
 
       if (data.status === "success") {
         closeSettlePinModal();
+        if (!Array.isArray(data.shoppingList) || !data.shoppingList.length) {
+          data.shoppingList = savedShoppingList;
+        }
         updateDashboard(data);
-        alert("Month settled! Balances & Shopping List are reset.");
+        alert("Month settled! Balances are reset. Shopping reminder list is kept.");
       } else {
         alert(data.message || "Settlement failed");
       }
