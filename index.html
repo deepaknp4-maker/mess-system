@@ -205,6 +205,12 @@
       padding: 12px 0; border-bottom: 1px solid #f1f5f9; gap: 10px;
     }
     .list-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .member-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .btn-remove-member {
+      background: #fee2e2; color: var(--red); border: 1px solid #fca5a5;
+      padding: 6px 11px; border-radius: 10px; font-weight: 800; font-size: 12px;
+      cursor: pointer;
+    }
     .badge-plus { background: var(--green-bg); color: var(--green); font-weight: 800; padding: 6px 11px; border-radius: 10px; font-size: 13px; }
     .badge-minus { background: var(--red-bg); color: var(--red); font-weight: 800; padding: 6px 11px; border-radius: 10px; font-size: 13px; }
     .badge-zero { background: #f0fdfa; color: var(--teal-dark); font-weight: 700; padding: 6px 11px; border-radius: 10px; font-size: 13px; }
@@ -253,63 +259,30 @@
       margin: 0 -10px;
       transition: background 0.15s ease;
     }
-    .settlement-row:hover {
-      background: #f0fdfa;
-    }
-    .settlement-row:active {
-      background: #ccfbf1;
-    }
+    .settlement-row:hover { background: #f0fdfa; }
+    .settlement-row:active { background: #ccfbf1; }
     .settle-detail-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
     }
     .settle-stat-box {
-      background: #f0fdfa;
-      border: 1px solid #99f6e4;
-      border-radius: 14px;
-      padding: 10px 12px;
-      text-align: center;
+      background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 14px;
+      padding: 10px 12px; text-align: center;
     }
     .settle-stat-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.4px;
     }
-    .settle-stat-val {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--teal-dark);
-      margin-top: 2px;
-    }
+    .settle-stat-val { font-size: 18px; font-weight: 800; color: var(--teal-dark); margin-top: 2px; }
     .settle-detail-list {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 14px;
-      max-height: 220px;
-      overflow-y: auto;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 14px; max-height: 220px; overflow-y: auto;
     }
     .settle-detail-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 0;
-      border-bottom: 1px solid #e2e8f0;
-      font-size: 13.5px;
-      gap: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 13.5px; gap: 8px;
     }
-    .settle-detail-item:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-    .settle-detail-item:first-child {
-      padding-top: 0;
-    }
+    .settle-detail-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .settle-detail-item:first-child { padding-top: 0; }
 
     .form-group { margin-bottom: 13px; }
     label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px; }
@@ -336,9 +309,7 @@
       gap: 10px; z-index: 999; font-weight: 800; color: var(--teal-dark); font-size: 17px;
       backdrop-filter: blur(4px);
     }
-    .loader-gif {
-      width: 130px; height: 130px; object-fit: contain; border-radius: 18px;
-    }
+    .loader-gif { width: 130px; height: 130px; object-fit: contain; border-radius: 18px; }
     .loader-fallback-spinner {
       width: 44px; height: 44px; border: 4px solid #99f6e4;
       border-top-color: var(--teal-main); border-radius: 50%;
@@ -1141,7 +1112,18 @@
         opt.value = m.memberName; opt.textContent = m.memberName;
         if (appState.user && m.memberName === appState.user.memberName) opt.selected = true;
         paidSelect.appendChild(opt);
-        membersList.innerHTML += `<div class="list-row"><strong>${m.memberName}</strong><span class="badge-zero">Active</span></div>`;
+
+        const safeName = String(m.memberName).replace(/'/g, "\\'");
+        const canRemove = appState.members.length > 1;
+        const removeBtnHtml = canRemove
+          ? `<button type="button" class="btn-remove-member" onclick="removeMember('${m.memberId}', '${safeName}')">Remove</button>`
+          : `<span class="badge-zero">Active</span>`;
+
+        membersList.innerHTML += `
+          <div class="list-row">
+            <strong>${m.memberName}</strong>
+            <div class="member-actions">${removeBtnHtml}</div>
+          </div>`;
       });
 
       let totalSpend = 0;
@@ -1229,6 +1211,28 @@
       } else alert(data.message || "Error adding member");
     }
 
+    async function removeMember(memberId, memberName) {
+      if (appState.members.length <= 1) {
+        return alert("At least one active member must remain in the group.");
+      }
+      const ok = confirm(`Remove "${memberName}" from the group? Their past expenses and settlement history stay safe.`);
+      if (!ok) return;
+
+      const data = await apiCall({
+        action: "removeMember",
+        groupId: appState.group.groupId,
+        memberId: memberId,
+        memberName: memberName
+      });
+
+      if (data.status === "success") {
+        updateDashboard(data);
+        alert(`${memberName} has been removed.`);
+      } else {
+        alert(data.message || "Could not remove member.");
+      }
+    }
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch((err) => console.log("SW error:", err));
@@ -1237,4 +1241,3 @@
   </script>
 </body>
 </html>
-
